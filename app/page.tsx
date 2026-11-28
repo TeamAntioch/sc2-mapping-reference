@@ -4,12 +4,16 @@ import terrain from "@/app/(gallery)/terrain/terrain-list";
 import tilesets from "@/app/(gallery)/tilesets/tileset-list";
 import { GalleryLink } from "@/app/components/gallery-link";
 import { getMediumUrl } from "@/lib/get-thumbnail-url";
-import { publishedEffects } from "@/lib/effect-search/effects";
+import {
+  publishedEffects,
+  publishedHotsEffects,
+} from "@/lib/effect-search/effects";
 import { publishedSets } from "@/lib/set-search/sets";
 
 const sets = publishedSets();
 const firstSetPicture = sets[0].pictures[0] ?? sets[0].views[0];
 const effects = publishedEffects();
+const hotsEffects = publishedHotsEffects();
 
 const sections: {
   name: string;
@@ -38,6 +42,12 @@ const sections: {
     name: "Effects",
     count: effects.length,
     url: "/effects",
+  },
+  {
+    imageUrl: hotsEffects[0].picture.url,
+    name: "HotS Effects",
+    count: hotsEffects.length,
+    url: "/hots-effects",
   },
   {
     imageUrl: `/tilesets/${tilesets[0].url}`,
@@ -73,9 +83,9 @@ export default function Home() {
           Mapping Reference
         </h1>
         <p className="mt-3 max-w-xl text-slate-400">
-          Browse every cliff, doodad, effect, tileset and terrain texture and the
-          campaign&apos;s cutscene sets, and search doodads and sets in plain
-          words.
+          Browse every cliff, doodad, effect, tileset and terrain texture, the
+          campaign&apos;s cutscene sets and Heroes of the Storm&apos;s effects,
+          and search doodads, sets and effects in plain words.
         </p>
         <div className="mt-6 h-px max-w-md bg-gradient-to-r from-cyan-400/70 to-transparent" />
       </header>

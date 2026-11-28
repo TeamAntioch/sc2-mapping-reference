@@ -19,6 +19,7 @@ const nextConfig = {
     "@team-antioch/sc2-finder-kit",
     "@team-antioch/sc2-set-finder",
     "@team-antioch/sc2-effect-finder",
+    "@team-antioch/sc2-hots-effects",
     "@huggingface/transformers",
     "onnxruntime-node",
     "sharp",
@@ -34,6 +35,11 @@ const nextConfig = {
     "/api/effect-search": [
       "./.search/data/effect-looks.json",
       "./.search/effects-vectors-*.bin",
+      ...MODEL_FILES,
+    ],
+    "/api/hots-effect-search": [
+      "./.search/data/hots-effect-looks.json",
+      "./.search/hots-effects/*.bin",
       ...MODEL_FILES,
     ],
   },

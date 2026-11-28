@@ -24,6 +24,8 @@ export function useRankedEffects(
   modes: SearchModes,
   /** The lowest Jev grade a semantic match may have and still be listed. */
   minLevel: number,
+  /** The search asked: /api/effect-search, or /api/hots-effect-search for Heroes of the Storm's. */
+  route = "/api/effect-search",
 ): {
   effects: EffectSummary[];
   status: RankedStatus;
@@ -54,7 +56,7 @@ export function useRankedEffects(
   useEffect(() => {
     if (!query) return;
     const controller = new AbortController();
-    fetch(`/api/effect-search?${query}`, { signal: controller.signal })
+    fetch(`${route}?${query}`, { signal: controller.signal })
       .then(async (response) => {
         const body = await response
           .json()
@@ -71,7 +73,7 @@ export function useRankedEffects(
           setAnswer({ query, result: { error: (error as Error).message } });
       });
     return () => controller.abort();
-  }, [query]);
+  }, [query, route]);
 
   return useMemo(() => {
     const exact = !searching || modes.exact ? nameMatches : [];

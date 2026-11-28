@@ -62,6 +62,7 @@ export const GalleryNav: React.FC<{}> = () => (
       <GalleryLink name="Cliffs" url="cliffs" />
       <GalleryLink name="Doodads" url="doodads" />
       <GalleryLink name="Effects" url="effects" />
+      <GalleryLink name="HotS Effects" url="hots-effects" />
       <GalleryLink name="Tilesets" url="tilesets" />
       <GalleryLink name="Terrain" url="terrain" />
       <GalleryLink name="Sets" url="sets" />
