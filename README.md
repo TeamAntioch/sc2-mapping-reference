@@ -43,6 +43,11 @@ Live site: see the repository's "About" link. Source:
   Opening one shows its clip looping, its key frames (the recording's frames with
   most on screen, and stills of its birth, stand, moving host and destroy), what it
   looks like, and its model path to copy. `#<path>` links to an opened effect.
+- **Heroes of the Storm's effects.** The HotS Effects page does the same for 2,672
+  of Heroes of the Storm's default-skin effect models, each loaded into StarCraft II
+  unchanged and filmed there the same way. Its "How do I use these?" dialog says how
+  to get one into a map: extracting the `.m3` and its textures, importing them, and
+  making a Model and an actor.
 - **Doodad palette.** Collect doodads in a side panel while you browse, so you
   have a shortlist to build from. It is also kept in `localStorage`.
 - A sci-fi console look, built with Tailwind CSS.
@@ -121,18 +126,37 @@ under `Assets/Effects` (`Protoss/Blink/Blink.jpg` and its `_tn`, `.mp4` and
 tour. Their names and looks come from `@team-antioch/sc2-asset-catalog`'s
 `data/effect-looks.json`.
 
+**HotS effects.** Laid out the same way in `public/hots-effects/`, from the HotS
+effect tour, with its looks from `@team-antioch/sc2-hots-effects`. As with the SC2
+tour, the clips are trimmed to the action first with sc2-adjutant's
+`effect-tour recut`. The tour's batch 16 stopped after 105 effects, so its last
+14 come from a catch-up batch, and `--clips-only` leaves out the two effects that
+were never filmed:
+
+```sh
+T=~/repos/sc2-research/downloads/hots-effects-tour
+# in sc2-adjutant:
+npm run effect-tour -- recut $T/default-skins $T/default-skins-recut
+npm run effect-tour -- recut $T/batch-16-catchup $T/batch-16-catchup-recut
+# here:
+node scripts/import-effects.mjs --out public/hots-effects --clips-only \
+  $T/default-skins-recut $T/batch-16-catchup-recut/batch-01
+```
+
 **Search index.** `pnpm build-search-index` (run by `pnpm build`) runs
 `scripts/build-search-index.mjs`, which writes `.search/` (git-ignored):
 
 1. copies the shipped doodad descriptions, "Doodad Uses", set looks and effect looks out of
-   [`@team-antioch/sc2-asset-catalog`](https://github.com/TeamAntioch/sc2-asset-catalog);
+   [`@team-antioch/sc2-asset-catalog`](https://github.com/TeamAntioch/sc2-asset-catalog),
+   and the HotS effect looks out of `@team-antioch/sc2-hots-effects`;
 2. extracts the catalog's fields (names, packages, categories, tilesets) from
    SC2Mapster's SC2GameData, listing the gallery from this checkout's
    `public/doodads` so the catalog matches the pictures being deployed;
 3. downloads the gte-small embeddings model;
-4. embeds every doodad, set and effect card, so a request only has to embed
-   its own ask. It stops if a set has no folder in `public/sets`, or an effect no
-   picture in `public/effects`.
+4. embeds every doodad, set and effect card (StarCraft II's and HotS's), so a
+   request only has to embed its own ask. It stops if a set has no folder in
+   `public/sets`, or an effect no picture in `public/effects` or
+   `public/hots-effects`.
 
 At run time `GET /api/doodad-search?q=<ask>` reads only `.search/`. It narrows
 candidates by keyword and embeddings
@@ -144,7 +168,8 @@ then has Jev grade them when the key and budget allow.
 cut to the best 24; `&kind=room,exterior` keeps only those kinds.
 `GET /api/effect-search?q=<ask>` does it for effects with
 [`@team-antioch/sc2-effect-finder`](https://github.com/TeamAntioch/sc2-asset-catalog),
-cut to the best 30, with `&kind=burst,beam`. The routes
+cut to the best 30, with `&kind=burst,beam`, and
+`GET /api/hots-effect-search?q=<ask>` the same for the HotS effects. The routes
 translate asks in other languages first (with `VERCEL_API_GATEWAY_KEY`), and
 share one per-IP rate limit and one daily Jev budget. `?warm` loads any
 search without asking anything. `next.config.mjs` ships each route's part of

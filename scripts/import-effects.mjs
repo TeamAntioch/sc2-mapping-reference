@@ -2,7 +2,22 @@
 // into public/effects, at each model's path under Assets/Effects, where sc2-asset-catalog's
 // effectPictureUrl looks:
 //
-//   node scripts/import-effects.mjs [--jobs N] [--threads N] <tour folder>
+//   node scripts/import-effects.mjs [--jobs N] [--threads N] [--out DIR] [--clips-only] <folder> ...
+//
+// Each folder is a tour (its batch-NN/ folders are read, in order) or one batch (it has a
+// manifest.json). --out is where the media goes (default public/effects); the Heroes of the Storm
+// tour goes to public/hots-effects:
+//
+//   node scripts/import-effects.mjs --out public/hots-effects --clips-only \
+//     ~/repos/sc2-research/downloads/hots-effects-tour/default-skins-recut \
+//     ~/repos/sc2-research/downloads/hots-effects-tour/batch-16-catchup-recut/batch-01
+//
+// (each tour folder re-cut first with sc2-adjutant's `effect-tour recut`, as the SC2 tour was)
+//
+// --clips-only leaves out every effect without a clip, and takes a batch that wasn't filmed to its
+// end (no index.html) for the effects it did film. Its picked frames are then labelled without
+// their times, which only the index has. The HotS tour needs it: two effects were never filmed,
+// and batch 16's last 14 were filmed again in a catch-up batch.
 //
 // --pictures-only remakes the pictures, thumbnails (_tn and _md), strips and media.json and leaves
 // the clips as they are, so a change to the pictures doesn't put another copy of the clips in git.
@@ -35,7 +50,7 @@
 // picked frames' times and the stills' names, read from the batch's index.html) and whether it has
 // a clip. A strip is one file rather than one a frame, to keep the site's file count down. The
 // effects' names and words come from sc2-asset-catalog's effect looks, not from here. Needs ffmpeg
-// with libx264. Replaces public/effects.
+// with libx264. Replaces the --out folder.
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -44,18 +59,24 @@ import { parseArgs, promisify } from "node:util";
 
 const run = promisify(execFile);
 const { values: options, positionals } = parseArgs({
-  options: { jobs: { type: "string" }, threads: { type: "string" }, "pictures-only": { type: "boolean" } },
+  options: {
+    jobs: { type: "string" },
+    threads: { type: "string" },
+    out: { type: "string" },
+    "pictures-only": { type: "boolean" },
+    "clips-only": { type: "boolean" },
+  },
   allowPositionals: true,
 });
-const tour = positionals[0];
 const parallel = options.jobs ? Number(options.jobs) : Math.max(1, availableParallelism() - 2);
 const threads = options.threads ? ["-threads", options.threads] : [];
-if (!tour || !(parallel >= 1) || (options.threads && !(Number(options.threads) >= 1))) {
-  console.error("Usage: node scripts/import-effects.mjs [--pictures-only] [--jobs N] [--threads N] <tour folder>");
+if (!positionals.length || !(parallel >= 1) || (options.threads && !(Number(options.threads) >= 1))) {
+  console.error("Usage: node scripts/import-effects.mjs [--pictures-only] [--clips-only] [--jobs N] [--threads N] [--out DIR] <folder> ...");
   process.exit(1);
 }
 const root = path.resolve(import.meta.dirname, "..");
-const outDir = path.join(root, "public", "effects");
+const outDir = path.resolve(root, options.out ?? "public/effects");
+const clipsOnly = options["clips-only"] ?? false;
 const picturesOnly = options["pictures-only"] ?? false;
 if (!picturesOnly) rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
@@ -92,17 +113,33 @@ function peakCaptions(index) {
 const jobs = [];
 const media = {};
 const seen = new Set();
-for (const batch of readdirSync(tour).filter((name) => /^batch-\d+$/.test(name)).sort()) {
-  const dir = path.join(tour, batch);
-  if (!existsSync(path.join(dir, "index.html"))) {
+/** The batch folders a folder names: itself if it is a batch, else its batch-NN/ folders in order. */
+const batchesOf = (folder) =>
+  existsSync(path.join(folder, "manifest.json"))
+    ? [folder]
+    : readdirSync(folder)
+        .filter((name) => /^batch-\d+$/.test(name))
+        .sort()
+        .map((name) => path.join(folder, name));
+
+for (const dir of positionals.flatMap(batchesOf)) {
+  const batch = path.relative(path.dirname(path.dirname(dir)), dir);
+  const finished = existsSync(path.join(dir, "index.html"));
+  if (!finished && !clipsOnly) {
     console.log(`${batch}: not filmed to its end, skipped`);
     continue;
   }
+  if (!finished) console.log(`${batch}: not filmed to its end, so only its effects with clips`);
   const manifest = JSON.parse(readFileSync(path.join(dir, "manifest.json"), "utf8"));
-  const captions = peakCaptions(readFileSync(path.join(dir, "index.html"), "utf8"));
+  const captions = finished ? peakCaptions(readFileSync(path.join(dir, "index.html"), "utf8")) : new Map();
   const peaks = existsSync(path.join(dir, "peaks")) ? readdirSync(path.join(dir, "peaks")) : [];
   manifest.effects.forEach((effect, index) => {
     const number = pad(index + 1);
+    const clip = path.join(dir, "clips", `${number}.mp4`);
+    if (clipsOnly && !existsSync(clip)) {
+      console.log(`${effect.file}: no clip, skipped`);
+      return;
+    }
     const own = peaks
       .filter((file) => file.startsWith(`${number}-`) && file.endsWith(".jpg"))
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -135,7 +172,6 @@ for (const batch of readdirSync(tour).filter((name) => /^batch-\d+$/.test(name))
       ...own.map((file) => ({ file: path.join(dir, "peaks", file), label: `picked ${captions.get(file) ?? ""}`.trim(), crop: pickedCrop(file) })),
       ...stills.map(({ file, label }) => ({ file, label, crop: WHOLE.has(label) ? undefined : CROP.middle })),
     ];
-    const clip = path.join(dir, "clips", `${number}.mp4`);
     media[base] = { frames: frames.map(({ label }) => label), clip: existsSync(clip) };
 
     jobs.push(["-i", source, "-vf", "scale=960:-2", "-q:v", "4", `${target}.jpg`]);

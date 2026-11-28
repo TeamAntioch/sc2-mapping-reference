@@ -98,7 +98,8 @@ const EffectTile: React.FC<{
       </div>
       {!compact && (
         <div className="font-display text-[10px] uppercase tracking-wider text-sky-300/70">
-          {effect.kind} · {effect.folder}
+          {effect.kind}
+          {effect.folder ? ` · ${effect.folder}` : ""}
         </div>
       )}
       {!compact && (
@@ -166,7 +167,9 @@ const hashMedia = (): string =>
 const EffectResults: React.FC<{
   effects: EffectSummary[];
   kinds: readonly { kind: EffectKind; count: number }[];
-}> = ({ effects, kinds }) => {
+  searchRoute: string;
+  mediaBase: string;
+}> = ({ effects, kinds, searchRoute, mediaBase }) => {
   const { filter } = useContext(ItemFilterContext);
   const { modes } = useSearchModes();
   const showGrades = useJevGrades();
@@ -181,7 +184,7 @@ const EffectResults: React.FC<{
     effects: shown,
     status,
     levels,
-  } = useRankedEffects(effects, filter, picked, modes, minLevel);
+  } = useRankedEffects(effects, filter, picked, modes, minLevel, searchRoute);
   const note = statusText(status);
   const { step } = useTileSize();
   const { minWidth } = TILE_SIZE_STEPS[step];
@@ -242,27 +245,51 @@ const EffectResults: React.FC<{
           />
         ))}
       </section>
-      <EffectViewer effect={byMedia.get(opened)} onClose={close} />
+      <EffectViewer
+        effect={byMedia.get(opened)}
+        onClose={close}
+        mediaBase={mediaBase}
+      />
     </div>
   );
 };
 
+/**
+ * An effects gallery: StarCraft II's by default, or another set of effects filmed the same way
+ * (Heroes of the Storm's), with its own search route, media folder and hint.
+ */
 export const EffectGallery: React.FC<{
   effects: EffectSummary[];
   kinds: readonly { kind: EffectKind; count: number }[];
-}> = ({ effects, kinds }) => (
+  /** The search asked for semantic matches. */
+  searchRoute?: string;
+  /** Where the effects' media is served, at each model's path under Assets/Effects. */
+  mediaBase?: string;
+  hint?: React.ReactNode;
+}> = ({
+  effects,
+  kinds,
+  searchRoute = "/api/effect-search",
+  mediaBase = "/effects",
+  hint = HINT,
+}) => (
   <section>
     <ItemFilterProvider>
       <ItemFilter
-        hint={HINT}
+        hint={hint}
         controls={
           <SearchModeToggles help={HELP}>
             <TileSizeSlider />
           </SearchModeToggles>
         }
       />
-      <EffectResults effects={effects} kinds={kinds} />
+      <EffectResults
+        effects={effects}
+        kinds={kinds}
+        searchRoute={searchRoute}
+        mediaBase={mediaBase}
+      />
     </ItemFilterProvider>
-    <SearchWarmup route="/api/effect-search" />
+    <SearchWarmup route={searchRoute} />
   </section>
 );

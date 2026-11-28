@@ -9,18 +9,24 @@ import {
   MOVING_WORDS,
 } from "@/app/(gallery)/effects/effect-words";
 
-/** public/effects/media.json, fetched once, the first time an effect is opened. */
-let mediaLoad: Promise<EffectMedia> | undefined;
-const loadMedia = (): Promise<EffectMedia> =>
-  (mediaLoad ??= fetch("/effects/media.json")
-    .then((response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json() as Promise<EffectMedia>;
-    })
-    .catch((error: unknown) => {
-      mediaLoad = undefined;
-      throw error;
-    }));
+/** Each media folder's media.json (public/effects, public/hots-effects), fetched once, the first time one of its effects is opened. */
+const mediaLoads = new Map<string, Promise<EffectMedia>>();
+const loadMedia = (base: string): Promise<EffectMedia> => {
+  let load = mediaLoads.get(base);
+  if (!load) {
+    load = fetch(`${base}/media.json`)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<EffectMedia>;
+      })
+      .catch((error: unknown) => {
+        mediaLoads.delete(base);
+        throw error;
+      });
+    mediaLoads.set(base, load);
+  }
+  return load;
+};
 
 /** One key frame, cut from the effect's strip of them (all frames are 16:9, side by side). */
 const StripFrame: React.FC<{
@@ -63,7 +69,9 @@ const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({
 export const EffectViewer: React.FC<{
   effect: EffectSummary | undefined;
   onClose: () => void;
-}> = ({ effect, onClose }) => {
+  /** Where the effects' media is served: /effects, or /hots-effects for Heroes of the Storm's. */
+  mediaBase?: string;
+}> = ({ effect, onClose, mediaBase = "/effects" }) => {
   const dialog = useRef<HTMLDialogElement>(null);
   const [media, setMedia] = useState<EffectMedia | undefined>();
   const [mediaError, setMediaError] = useState<string | undefined>();
@@ -79,13 +87,13 @@ export const EffectViewer: React.FC<{
     setPicked(undefined);
     setCopied(false);
     if (effect)
-      loadMedia().then(setMedia, (error: unknown) =>
+      loadMedia(mediaBase).then(setMedia, (error: unknown) =>
         setMediaError((error as Error).message),
       );
-  }, [effect]);
+  }, [effect, mediaBase]);
 
   const own = effect ? media?.[effect.media] : undefined;
-  const base = effect ? `/effects/${effect.media}` : "";
+  const base = effect ? `${mediaBase}/${effect.media}` : "";
   const frames = own?.frames ?? [];
   const strip = `${base}-frames.jpg`;
   const facts = effect
@@ -124,7 +132,8 @@ export const EffectViewer: React.FC<{
                 {effect.name}
               </h2>
               <p className="font-display text-[11px] uppercase tracking-wider text-sky-300/70">
-                {effect.kind} · {effect.folder}
+                {effect.kind}
+                {effect.folder ? ` · ${effect.folder}` : ""}
                 {effect.size ? ` · ${effect.size} next to a Marine` : ""}
               </p>
             </div>

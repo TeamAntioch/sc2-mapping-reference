@@ -1,8 +1,10 @@
-// The effect models as the site shows them: the catalog's effect looks
-// (@team-antioch/sc2-asset-catalog), made into the Effect Finder's cards with their pictures served
-// from this site's own public/effects, not GitHub. The page reads them when it is built; the search
-// reads its copy in .search/.
+// The effect models as the site shows them, made into the Effect Finder's cards with their pictures
+// served from this site's own public folders, not GitHub: StarCraft II's from the catalog's effect
+// looks (@team-antioch/sc2-asset-catalog), in public/effects, and Heroes of the Storm's from
+// @team-antioch/sc2-hots-effects, in public/hots-effects. The pages read them when they are built;
+// the searches read their copies in .search/.
 
+import { readHotsEffectLooks } from "@team-antioch/sc2-hots-effects";
 import {
   type EffectAnswer,
   effectAnswer,
@@ -12,6 +14,8 @@ import {
 
 /** Where this site serves the effects' media: public/effects, at each model's path under Assets/Effects. */
 export const EFFECT_MEDIA_BASE = "/effects";
+/** Where it serves the Heroes of the Storm effects' media, laid out the same way: public/hots-effects. */
+export const HOTS_EFFECT_MEDIA_BASE = "/hots-effects";
 
 let cards: EffectCard[] | undefined;
 const publishedCards = (): EffectCard[] =>
@@ -20,6 +24,16 @@ const publishedCards = (): EffectCard[] =>
 /** Every published effect, by name, as the page shows it. */
 export const publishedEffects = (): EffectAnswer[] =>
   publishedCards().map((card) => effectAnswer(card));
+
+let hotsCards: EffectCard[] | undefined;
+const publishedHotsCards = (): EffectCard[] =>
+  (hotsCards ??= effectCards(readHotsEffectLooks(), {
+    base: HOTS_EFFECT_MEDIA_BASE,
+  }));
+
+/** Every published Heroes of the Storm effect, by name, as its page shows it. */
+export const publishedHotsEffects = (): EffectAnswer[] =>
+  publishedHotsCards().map((card) => effectAnswer(card));
 
 /** An effect's media folder name: its path under Assets/Effects without .m3 (`Protoss/Blink/Blink`). */
 export const effectMediaPath = (file: string): string =>
