@@ -23,7 +23,7 @@
     "@upstash/ratelimit": "^2.2.1",
     "@upstash/redis": "^1.41.0",
     "lodash": "^4.17.21",
-    "next": "16.0.7",
+    "next": "16.4.5",
     "onnxruntime-node": "1.30.0",
     "photoswipe": "^5.4.4",
     "react": "^18",
