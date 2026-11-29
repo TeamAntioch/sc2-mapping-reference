@@ -1058,7 +1058,7 @@ const doodads: GalleryEntry[] =[
   },
   {
       "name": "Colonist Ship (Abandoned, Angled)",
-      "url": "Colonist_Ship_(Abandoned, _Angled).jpg",
+      "url": "Colonist_Ship_(Abandoned,_Angled).jpg",
       "tags": ""
   },
   {
@@ -2433,7 +2433,7 @@ const doodads: GalleryEntry[] =[
   },
   {
       "name": "Korhal Bridge, Long Destroyed",
-      "url": "Korhal_Bridge,_Long_Destroyed.jpg",
+      "url": "Korhal_Bridge_Long_Destroyed.jpg",
       "tags": ""
   },
   {
@@ -11748,7 +11748,7 @@ const doodads: GalleryEntry[] =[
   },
   {
       "name": "Zhakul'Das Temple",
-      "url": "Zhakul'Das_Temple .jpg",
+      "url": "Zhakul'Das_Temple.jpg",
       "tags": ""
   }
 ];
