@@ -161,6 +161,17 @@ node scripts/import-effects.mjs --out public/hots-effects --clips-only --merge \
   ~/repos/sc2-research/downloads/hots-effects-tour/missiles-refilm
 ```
 
+Six of those were filmed badly and filmed again on 2026-11-29, four of them attached at the
+Marine's origin because they were hidden inside it. Run this last:
+
+```sh
+node scripts/import-effects.mjs --out public/hots-effects --clips-only --merge \
+  ~/repos/sc2-research/downloads/hots-effects-tour/missiles-bad6
+```
+
+`Storm_FX_Guldan_Base_DemonicCircle_Cast_B` draws nothing in either fast-move recording, so its
+media and its entry in `media.json` are the first tour's, put back from git (`7ba0566d`).
+
 **Search index.** `pnpm build-search-index` (run by `pnpm build`) runs
 `scripts/build-search-index.mjs`, which writes `.search/` (git-ignored):
 
