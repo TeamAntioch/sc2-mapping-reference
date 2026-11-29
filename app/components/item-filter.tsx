@@ -114,7 +114,7 @@ export const ItemFilter: React.FC<{
             </span>
             <span className="sr-only">Filter</span>
             <input
-              className="min-w-0 flex-1 bg-transparent text-cyan-50 placeholder:text-sky-300/40 focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-cyan-50 placeholder:text-sky-300/40 focus:outline-hidden"
               placeholder="Search…"
               value={localFilter}
               onChange={(e) => setLocalFilter(e.target.value)}

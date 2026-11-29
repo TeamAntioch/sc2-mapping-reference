@@ -96,7 +96,7 @@ export default function Home() {
           of the Storm&apos;s effects, and search doodads, sets and effects in
           plain words.
         </p>
-        <div className="mt-6 h-px max-w-md bg-gradient-to-r from-cyan-400/70 to-transparent" />
+        <div className="mt-6 h-px max-w-md bg-linear-to-r from-cyan-400/70 to-transparent" />
       </header>
       <section className="grid grid-cols-2 gap-4 md:grid-cols-3">
         {sections.map((section) => (

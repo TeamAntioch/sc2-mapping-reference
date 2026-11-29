@@ -46,14 +46,14 @@ export const PalettePanel: React.FC = () => {
   return (
     <aside
       aria-label="Doodad palette"
-      className={`fixed top-0 right-0 bottom-0 z-10 flex flex-col border-l border-cyan-400/35 bg-[#08111d]/95 shadow-[-8px_0_24px_rgba(0,0,0,0.5)] backdrop-blur ${PANEL_WIDTH_CLASSES}`}
+      className={`fixed top-0 right-0 bottom-0 z-10 flex flex-col border-l border-cyan-400/35 bg-[#08111d]/95 shadow-[-8px_0_24px_rgba(0,0,0,0.5)] backdrop-blur-sm ${PANEL_WIDTH_CLASSES}`}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           setOpen(false);
         }
       }}
     >
-      <header className="flex items-center justify-between border-b border-cyan-400/35 bg-gradient-to-b from-cyan-900/40 to-transparent px-3 py-3">
+      <header className="flex items-center justify-between border-b border-cyan-400/35 bg-linear-to-b from-cyan-900/40 to-transparent px-3 py-3">
         <h2 className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-orange-300">
           Palette{" "}
           <span className="font-normal text-orange-300/70">

@@ -21,7 +21,7 @@ export const GalleryTile = React.forwardRef<
   <div
     ref={ref}
     onClick={onClick}
-    className="group flex cursor-pointer flex-col bg-[#0f1a2e] outline outline-1 outline-transparent transition-[outline-color] hover:outline-cyan-400"
+    className="group flex cursor-pointer flex-col bg-[#0f1a2e] outline-1 outline-transparent transition-[outline-color] hover:outline-cyan-400"
   >
     <div className="relative">
       <img
