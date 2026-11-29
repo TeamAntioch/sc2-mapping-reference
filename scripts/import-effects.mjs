@@ -2,7 +2,7 @@
 // into public/effects, at each model's path under Assets/Effects, where sc2-asset-catalog's
 // effectPictureUrl looks:
 //
-//   node scripts/import-effects.mjs [--jobs N] [--threads N] [--out DIR] [--clips-only] <folder> ...
+//   node scripts/import-effects.mjs [--jobs N] [--threads N] [--out DIR] [--clips-only] [--merge] <folder> ...
 //
 // Each folder is a tour (its batch-NN/ folders are read, in order) or one batch (it has a
 // manifest.json). --out is where the media goes (default public/effects); the Heroes of the Storm
@@ -18,6 +18,9 @@
 // end (no index.html) for the effects it did film. Its picked frames are then labelled without
 // their times, which only the index has. The HotS tour needs it: two effects were never filmed,
 // and batch 16's last 14 were filmed again in a catch-up batch.
+//
+// --merge keeps what --out has and replaces only the effects in the folders given, each of which must
+// already be there: for effects filmed again, such as the HotS missiles.
 //
 // --pictures-only remakes the pictures, thumbnails (_tn and _md), strips and media.json and leaves
 // the clips as they are, so a change to the pictures doesn't put another copy of the clips in git.
@@ -50,7 +53,7 @@
 // picked frames' times and the stills' names, read from the batch's index.html) and whether it has
 // a clip. A strip is one file rather than one a frame, to keep the site's file count down. The
 // effects' names and words come from sc2-asset-catalog's effect looks, not from here. Needs ffmpeg
-// with libx264. Replaces the --out folder.
+// with libx264. Replaces the --out folder, unless --merge.
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -65,20 +68,23 @@ const { values: options, positionals } = parseArgs({
     out: { type: "string" },
     "pictures-only": { type: "boolean" },
     "clips-only": { type: "boolean" },
+    merge: { type: "boolean" },
   },
   allowPositionals: true,
 });
 const parallel = options.jobs ? Number(options.jobs) : Math.max(1, availableParallelism() - 2);
 const threads = options.threads ? ["-threads", options.threads] : [];
 if (!positionals.length || !(parallel >= 1) || (options.threads && !(Number(options.threads) >= 1))) {
-  console.error("Usage: node scripts/import-effects.mjs [--pictures-only] [--clips-only] [--jobs N] [--threads N] [--out DIR] <folder> ...");
+  console.error("Usage: node scripts/import-effects.mjs [--pictures-only] [--clips-only] [--merge] [--jobs N] [--threads N] [--out DIR] <folder> ...");
   process.exit(1);
 }
 const root = path.resolve(import.meta.dirname, "..");
 const outDir = path.resolve(root, options.out ?? "public/effects");
 const clipsOnly = options["clips-only"] ?? false;
 const picturesOnly = options["pictures-only"] ?? false;
-if (!picturesOnly) rmSync(outDir, { recursive: true, force: true });
+const merge = options.merge ?? false;
+const kept = merge ? JSON.parse(readFileSync(path.join(outDir, "media.json"), "utf8")) : {};
+if (!picturesOnly && !merge) rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
 const pad = (n) => String(n).padStart(4, "0");
@@ -156,6 +162,7 @@ for (const dir of positionals.flatMap(batchesOf)) {
     const base = effect.file.replace(/^Assets\/Effects\//, "").replace(/\.m3$/i, "");
     if (seen.has(base.toLowerCase())) throw new Error(`two effects would both be ${base}`);
     seen.add(base.toLowerCase());
+    if (merge && !(base in kept)) throw new Error(`--merge replaces effects already imported, and ${base} isn't`);
     const target = path.join(outDir, base);
     mkdirSync(path.dirname(target), { recursive: true });
 
@@ -197,6 +204,6 @@ await Promise.all(
   }),
 );
 
-const sorted = Object.fromEntries(Object.entries(media).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+const sorted = Object.fromEntries(Object.entries({ ...kept, ...media }).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 writeFileSync(path.join(outDir, "media.json"), `${JSON.stringify(sorted)}\n`);
 console.log(`${Object.keys(media).length} effects, ${jobs.length} files`);

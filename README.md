@@ -153,6 +153,14 @@ node scripts/import-effects.mjs --out public/hots-effects --clips-only \
   $T/default-skins-recut $T/batch-16-catchup-recut/batch-01
 ```
 
+388 missiles and ribbon models were filmed again on 2026-11-28, moved fast so their
+trails show. Run this after the command above, which replaces the whole folder:
+
+```sh
+node scripts/import-effects.mjs --out public/hots-effects --clips-only --merge \
+  ~/repos/sc2-research/downloads/hots-effects-tour/missiles-refilm
+```
+
 **Search index.** `pnpm build-search-index` (run by `pnpm build`) runs
 `scripts/build-search-index.mjs`, which writes `.search/` (git-ignored):
 
