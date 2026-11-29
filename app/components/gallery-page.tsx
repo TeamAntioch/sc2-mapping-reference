@@ -14,7 +14,7 @@ import {
   RankedStatus,
   useRankedItems,
 } from "@/app/components/use-ranked-items";
-import { captionHtml } from "@/lib/caption-html";
+import { CAPTION_ELEMENTS, captionText } from "@/lib/caption";
 import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getEntryKey } from "@/lib/get-entry-key";
 import { getMediumUrl, getThumbnailUrl } from "@/lib/get-thumbnail-url";
@@ -108,7 +108,11 @@ const GalleryChildren: React.FC<GalleryProps> = ({
       >
         <Gallery
           onBeforeOpen={fitPlaceholder}
-          withCaption={items.some((entry) => entry.description)}
+          uiElements={
+            items.some((entry) => entry.description)
+              ? CAPTION_ELEMENTS
+              : undefined
+          }
         >
           {filteredItems.map((entry) => (
             <Item
@@ -120,7 +124,7 @@ const GalleryChildren: React.FC<GalleryProps> = ({
               cropped
               {...(entry.description && {
                 alt: entry.name,
-                caption: captionHtml(entry.name, entry.description),
+                caption: captionText(entry.name, entry.description),
               })}
             >
               {({ ref, open }) => (
