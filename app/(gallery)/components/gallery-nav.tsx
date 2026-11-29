@@ -65,6 +65,7 @@ export const GalleryNav: React.FC<{}> = () => (
       <GalleryLink name="HotS Effects" url="hots-effects" />
       <GalleryLink name="Tilesets" url="tilesets" />
       <GalleryLink name="Terrain" url="terrain" />
+      <GalleryLink name="Maps" url="maps" />
       <GalleryLink name="Sets" url="sets" />
       <div className="ml-auto flex items-center gap-3">
         <PalettePanelButton />

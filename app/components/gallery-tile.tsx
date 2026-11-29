@@ -9,13 +9,15 @@ export const GalleryTile = React.forwardRef<
   {
     src: string;
     name: string;
+    /** A line or two under the name, left out when compact. */
+    description?: string;
     onClick?: React.MouseEventHandler<HTMLDivElement>;
     /** Overlaid on the picture's corner, such as the palette toggle. */
     badge?: React.ReactNode;
     /** A smaller name, for narrow columns. */
     compact?: boolean;
   }
->(({ src, name, onClick, badge, compact = false }, ref) => (
+>(({ src, name, description, onClick, badge, compact = false }, ref) => (
   <div
     ref={ref}
     onClick={onClick}
@@ -35,6 +37,11 @@ export const GalleryTile = React.forwardRef<
     >
       {name}
     </div>
+    {description && !compact && (
+      <p className="mx-2 mb-2 line-clamp-3 text-xs leading-snug text-slate-400">
+        {description}
+      </p>
+    )}
   </div>
 ));
 GalleryTile.displayName = "GalleryTile";

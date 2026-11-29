@@ -7,7 +7,8 @@ in the Editor's lists:
 - **Cliffs**: every cliff type.
 - **Doodads**: every doodad, with a plain-words search.
 - **Tilesets**: every tileset.
-- **Terrain**: every terrain texture.
+- **Terrain**: 1,735 terrain scenes, with descriptions the filter also searches.
+- **Maps**: 165 sample maps to download, most from the Weekly Terraining Exercises.
 - **Sets**: the cinematic sets Blizzard's campaign cutscenes are filmed in, with
   a plain-words search.
 
@@ -109,9 +110,18 @@ limit takes a restart or redeploy.
 **Galleries.** Each gallery is a folder of pictures in `public/` (`cliffs`,
 `doodads`, `tilesets`, `terrain`), a thumbnail (`*_tn.jpg`) beside each full-size
 picture, and a list in the matching `app/(gallery)/<name>/<name>-list.ts`. The
-pictures are Editor screenshots and the lists are checked in; no script in this
-repo generates them. To add an asset, add its two pictures and a list entry
+pictures are screenshots and the lists are checked in; no script in this repo
+generates them. To add an asset, add its two pictures and a list entry
 (`name`, `url`, `tags`).
+
+The terrain scenes are Scbroodsc2's collection, with names, descriptions and numbers from the
+[SC2Mapster Asset Explorer](https://asset-explorer.sc2arcade.com/terrain-gallery.html);
+two are animated AVIFs with still thumbnails. Each terrain entry also has its `description`, `width` and `height`.
+
+**Maps.** `public/maps/` holds each sample map (`.SC2Map`), its picture and
+thumbnails, and the mods two of them need. Their list is
+`app/(gallery)/maps/map-list.ts`. Six maps have the description of the terrain scene
+that shows them; the others' were written for this site from their pictures.
 
 **Sets.** The sets' pictures are in `public/sets/<set id>/` (`card/<n>.jpg`, its
 in-game frame `card/<n>-game.jpg`, `plan.jpg` and `overview.jpg`, each with a
@@ -193,6 +203,14 @@ The licence covers the code only:
 - The doodad descriptions are © their authors under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from
   sc2-asset-catalog.
-- The gallery pictures are Editor screenshots of Blizzard Entertainment's
+- The terrain scenes and sample maps are their authors', collected by Scbroodsc2
+  ([source](https://dist.sc2arcade.com/projects/scbroodsc2@terrain/)). The scenes'
+  names and descriptions are from the
+  [SC2Mapster Asset Explorer](https://asset-explorer.sc2arcade.com/terrain-gallery.html),
+  by [Talv](https://github.com/Talv).
+- The cliff, doodad and tileset pictures are from Scbroodsc2's
+  [All Doodads](https://www.curseforge.com/sc2/assets/all-doodads)
+  ([source](https://dist.sc2arcade.com/projects/scbroodsc2@all-doodads/)).
+- These and the other gallery pictures are screenshots of Blizzard Entertainment's
   assets, kept for reference. StarCraft is a trademark of Blizzard
   Entertainment, and this site is not affiliated with it.

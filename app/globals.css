@@ -54,3 +54,8 @@
     );
   }
 }
+
+/* The lightbox caption, readable over bright pictures. */
+.pswp__default-caption {
+  background: rgba(2, 6, 23, 0.75);
+}

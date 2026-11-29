@@ -6,4 +6,23 @@ export type GalleryEntry = {
   /** The full-size picture's height in pixels. */
   height: number;
   tags: string;
+  /** What the picture shows. Shown on the tile and in the lightbox, and searched with the name. */
+  description?: string;
+};
+
+/** A sample map to download, with the picture of it. */
+export type MapEntry = {
+  name: string;
+  author?: string;
+  /** The picture's file in public/maps. */
+  url: string;
+  /** The map's file in public/maps. */
+  file: string;
+  bytes: number;
+  width: number;
+  height: number;
+  description?: string;
+  /** A mod in public/maps that the map needs to open. */
+  mod?: string;
+  modBytes?: number;
 };
