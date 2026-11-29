@@ -3,6 +3,7 @@
 import doodads from "@/app/(gallery)/doodads/doodad-list";
 import { HudTile } from "@/app/components/hud-tile";
 import { PaletteToggle } from "@/app/components/palette-toggle";
+import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getEntryKey } from "@/lib/get-entry-key";
 import { getThumbnailUrl } from "@/lib/get-thumbnail-url";
 import { GalleryEntry } from "@/lib/types";
@@ -78,14 +79,14 @@ export const PalettePanel: React.FC = () => {
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-            <Gallery>
+            <Gallery onBeforeOpen={fitPlaceholder}>
               {items.map((doodad) => (
                 <Item
                   key={getEntryKey(doodad)}
                   original={`/doodads/${doodad.url}`}
                   thumbnail={`/doodads/${getThumbnailUrl(doodad.url)}`}
-                  width={1168}
-                  height={915}
+                  width={doodad.width}
+                  height={doodad.height}
                 >
                   {({ ref, open }) => (
                     <HudTile

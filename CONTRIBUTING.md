@@ -34,7 +34,8 @@ counts.
 
 Galleries live in `public/<cliffs|doodads|tilesets|terrain>/`. Each asset has a
 full-size `Name.jpg` and a thumbnail `Name_tn.jpg`, and an entry in
-`app/(gallery)/<name>/<name>-list.ts`. If you add a doodad, run
+`app/(gallery)/<name>/<name>-list.ts`, whose `width` and `height` are the
+full-size picture's, in pixels. If you add a doodad, run
 `pnpm build-search-index` so the search sees it.
 
 Only submit screenshots you took yourself in the StarCraft II Editor.
