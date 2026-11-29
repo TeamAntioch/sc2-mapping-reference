@@ -19,6 +19,10 @@ updates:
       # Has to be the exact version transformers pins. Bump it by hand with transformers (and
       # check the file paths in next.config.mjs).
       - dependency-name: onnxruntime-node
+      # TypeScript 7 has no JavaScript compiler API, so typescript-eslint (in eslint-config-next)
+      # doesn't load with it and pnpm lint fails. Drop this once it does.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
     groups:
       # Released together, at the same version.
       team-antioch:
