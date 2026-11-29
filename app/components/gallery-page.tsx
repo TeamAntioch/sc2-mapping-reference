@@ -14,6 +14,7 @@ import {
   RankedStatus,
   useRankedItems,
 } from "@/app/components/use-ranked-items";
+import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getEntryKey } from "@/lib/get-entry-key";
 import { getMediumUrl, getThumbnailUrl } from "@/lib/get-thumbnail-url";
 import { GalleryEntry } from "@/lib/types";
@@ -101,14 +102,15 @@ const GalleryChildren: React.FC<GalleryProps> = ({
           gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))`,
         }}
       >
-        <Gallery>
+        <Gallery onBeforeOpen={fitPlaceholder}>
           {filteredItems.map((entry) => (
             <Item
               key={getEntryKey(entry)}
               original={`/${slug}/${entry.url}`}
               thumbnail={tileUrl(entry.url)}
-              width={1168}
-              height={915}
+              width={entry.width}
+              height={entry.height}
+              cropped
             >
               {({ ref, open }) => (
                 <GalleryTile
