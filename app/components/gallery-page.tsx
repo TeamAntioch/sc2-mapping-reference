@@ -14,6 +14,7 @@ import {
   RankedStatus,
   useRankedItems,
 } from "@/app/components/use-ranked-items";
+import { captionHtml } from "@/lib/caption-html";
 import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getEntryKey } from "@/lib/get-entry-key";
 import { getMediumUrl, getThumbnailUrl } from "@/lib/get-thumbnail-url";
@@ -36,13 +37,16 @@ type GalleryProps = {
   paletteEnabled?: boolean;
   /** Search in plain words through /api/doodad-search, in place of matching names. */
   rankedSearch?: boolean;
+  /** The toolbar's hint, in place of the one on commas. */
+  hint?: React.ReactNode;
 };
 
 const RANKED_HINT = (
   <>
     Describe what you need in plain words, such as &quot;cover a Marine could
     hide behind&quot; or &quot;Protoss ruin pillar&quot;, and the doodads that
-    fit best come first. Doodad descriptions are from{" "}
+    fit best come first. The pictures are from Scbroodsc2&apos;s All Doodads.
+    Doodad descriptions are from{" "}
     <a
       className="text-cyan-300 underline decoration-cyan-300/40 underline-offset-2 hover:text-cyan-200"
       href="https://github.com/TeamAntioch/sc2-asset-catalog"
@@ -102,7 +106,10 @@ const GalleryChildren: React.FC<GalleryProps> = ({
           gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))`,
         }}
       >
-        <Gallery onBeforeOpen={fitPlaceholder}>
+        <Gallery
+          onBeforeOpen={fitPlaceholder}
+          withCaption={items.some((entry) => entry.description)}
+        >
           {filteredItems.map((entry) => (
             <Item
               key={getEntryKey(entry)}
@@ -111,6 +118,10 @@ const GalleryChildren: React.FC<GalleryProps> = ({
               width={entry.width}
               height={entry.height}
               cropped
+              {...(entry.description && {
+                alt: entry.name,
+                caption: captionHtml(entry.name, entry.description),
+              })}
             >
               {({ ref, open }) => (
                 <GalleryTile
@@ -118,6 +129,7 @@ const GalleryChildren: React.FC<GalleryProps> = ({
                   onClick={open}
                   src={tileUrl(entry.url)}
                   name={entry.name}
+                  description={entry.description}
                   compact={minWidth < CARD_DETAIL_MIN_WIDTH}
                   badge={
                     <>
@@ -149,7 +161,7 @@ export const GalleryPage: React.FC<GalleryProps> = (props) => {
     <section>
       <ItemFilterProvider>
         <ItemFilter
-          {...(props.rankedSearch ? { hint: RANKED_HINT } : {})}
+          hint={props.hint ?? (props.rankedSearch ? RANKED_HINT : undefined)}
           controls={
             props.rankedSearch ? (
               <SearchModeToggles>

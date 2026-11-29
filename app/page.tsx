@@ -1,5 +1,6 @@
 import cliffs from "@/app/(gallery)/cliffs/cliff-list";
 import doodads from "@/app/(gallery)/doodads/doodad-list";
+import maps from "@/app/(gallery)/maps/map-list";
 import terrain from "@/app/(gallery)/terrain/terrain-list";
 import tilesets from "@/app/(gallery)/tilesets/tileset-list";
 import { GalleryLink } from "@/app/components/gallery-link";
@@ -64,6 +65,13 @@ const sections: {
     url: "/terrain",
   },
   {
+    imageUrl: `/maps/${maps[0].url}`,
+    mediumUrl: `/maps/${getMediumUrl(maps[0].url)}`,
+    name: "Maps",
+    count: maps.length,
+    url: "/maps",
+  },
+  {
     imageUrl: firstSetPicture.url,
     mediumUrl: getMediumUrl(firstSetPicture.url),
     name: "Sets",
@@ -83,9 +91,10 @@ export default function Home() {
           Mapping Reference
         </h1>
         <p className="mt-3 max-w-xl text-slate-400">
-          Browse every cliff, doodad, effect, tileset and terrain texture, the
-          campaign&apos;s cutscene sets and Heroes of the Storm&apos;s effects,
-          and search doodads, sets and effects in plain words.
+          Browse every cliff, doodad, effect and tileset, terrain scenes and
+          sample maps to download, the campaign&apos;s cutscene sets and Heroes
+          of the Storm&apos;s effects, and search doodads, sets and effects in
+          plain words.
         </p>
         <div className="mt-6 h-px max-w-md bg-gradient-to-r from-cyan-400/70 to-transparent" />
       </header>
