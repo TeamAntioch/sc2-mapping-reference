@@ -51,7 +51,7 @@ const DownloadLink: React.FC<{
     href={`/maps/${encodeURIComponent(file)}`}
     download={file}
     aria-label={label}
-    className="flex flex-wrap items-baseline justify-between gap-x-2 bg-cyan-400/20 px-2 py-1.5 font-display text-[11px] font-semibold uppercase tracking-wider text-cyan-100 transition-colors hover:bg-cyan-400/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+    className="flex flex-wrap items-baseline justify-between gap-x-2 bg-cyan-400/20 px-2 py-1.5 font-display text-[11px] font-semibold uppercase tracking-wider text-cyan-100 transition-colors hover:bg-cyan-400/35 focus-visible:outline-2 focus-visible:outline-cyan-300"
   >
     <span>
       <span aria-hidden>↓ </span>

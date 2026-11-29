@@ -70,7 +70,7 @@ const SetTile: React.FC<{
   return (
     <a
       href={`/sets/${set.id}`}
-      className="group flex h-full flex-col bg-[#0f1a2e] text-left outline outline-1 outline-transparent transition-[outline-color] hover:outline-cyan-400"
+      className="group flex h-full flex-col bg-[#0f1a2e] text-left outline-1 outline-transparent transition-[outline-color] hover:outline-cyan-400"
     >
       <div className="relative">
         {first && (

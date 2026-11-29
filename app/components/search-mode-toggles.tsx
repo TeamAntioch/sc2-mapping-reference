@@ -43,7 +43,7 @@ export const SearchModeToggles: React.FC<
               type="button"
               aria-label="What are exact and semantic matches?"
               aria-describedby="search-mode-help"
-              className="grid h-5 w-5 place-items-center rounded-full border border-cyan-400/50 text-[11px] leading-none text-cyan-300 transition-colors hover:border-cyan-300 hover:text-cyan-100 focus-visible:border-cyan-300 focus-visible:outline-none"
+              className="grid h-5 w-5 place-items-center rounded-full border border-cyan-400/50 text-[11px] leading-none text-cyan-300 transition-colors hover:border-cyan-300 hover:text-cyan-100 focus-visible:border-cyan-300 focus-visible:outline-hidden"
             >
               ?
             </button>
