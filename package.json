@@ -28,7 +28,7 @@
     "photoswipe": "^5.4.4",
     "react": "^19",
     "react-dom": "^19",
-    "react-photoswipe-gallery": "^3.0.2"
+    "react-photoswipe-gallery": "^4.1.2"
   },
   "devDependencies": {
     "@types/node": "^20",

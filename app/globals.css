@@ -55,7 +55,20 @@
   }
 }
 
-/* The lightbox caption, readable over bright pictures. */
+/*
+ * The lightbox caption, readable over bright pictures. Its layout is the one react-photoswipe-gallery
+ * gives its own captions, for lib/caption.ts's.
+ */
 .pswp__default-caption {
+  position: absolute;
+  right: 0;
+  bottom: 15px;
+  left: 0;
+  padding: 0 20px;
+  color: var(--pswp-icon-color);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  text-shadow: 1px 1px 3px var(--pswp-icon-color-secondary);
   background: rgba(2, 6, 23, 0.75);
 }

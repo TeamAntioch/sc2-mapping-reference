@@ -13,7 +13,7 @@ import {
 } from "@/app/components/item-filter";
 import { TileSizeSlider } from "@/app/components/tile-size-slider";
 import { useFilteredItems } from "@/app/components/use-filtered-items";
-import { captionHtml } from "@/lib/caption-html";
+import { CAPTION_ELEMENTS, captionText } from "@/lib/caption";
 import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getMediumUrl, getThumbnailUrl } from "@/lib/get-thumbnail-url";
 import type { MapEntry } from "@/lib/types";
@@ -88,7 +88,7 @@ const MapTiles: React.FC = () => {
         gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))`,
       }}
     >
-      <Gallery onBeforeOpen={fitPlaceholder} withCaption>
+      <Gallery onBeforeOpen={fitPlaceholder} uiElements={CAPTION_ELEMENTS}>
         {shown.map(({ map }) => (
           <Item
             key={map.file}
@@ -97,7 +97,7 @@ const MapTiles: React.FC = () => {
             width={map.width}
             height={map.height}
             alt={titleOf(map)}
-            caption={captionHtml(titleOf(map), map.description)}
+            caption={captionText(titleOf(map), map.description)}
             cropped
           >
             {({ ref, open }) => (

@@ -215,8 +215,8 @@ importers:
         specifier: ^19
         version: 19.3.1(react@19.3.1)
       react-photoswipe-gallery:
-        specifier: ^3.0.2
-        version: 3.1.1(photoswipe@5.4.4)(prop-types@15.8.1)(react@19.3.1)
+        specifier: ^4.1.2
+        version: 4.1.2(photoswipe@5.4.4)(react@19.3.1)
     devDependencies:
       '@types/node':
         specifier: ^20
@@ -1953,11 +1953,10 @@ packages:
   react-is@16.13.1:
     resolution: {integrity: sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==}
 
-  react-photoswipe-gallery@3.1.1:
-    resolution: {integrity: sha512-2hQkUkELwGDSnxdXeOGCySOLiK5vlUFZn9HhwmCXZz0jTqQwG6zy09M6M/JypYFa3md9zd/XW0aUD39dqltzsw==}
+  react-photoswipe-gallery@4.1.2:
+    resolution: {integrity: sha512-QfohXZVY3pXe0q5/+iH1G6Yx2xr5GsBxALT5S3c9GP1HLCechG4MG3IMXaoujatn/trG5CIlY44fmiuzW1vjjA==}
     peerDependencies:
       photoswipe: '>= 5.2.2'
-      prop-types: '>= 15.7.0'
       react: '>= 16.8.0'
 
   react@19.3.1:
@@ -4109,10 +4108,9 @@ snapshots:
 
   react-is@16.13.1: {}
 
-  react-photoswipe-gallery@3.1.1(photoswipe@5.4.4)(prop-types@15.8.1)(react@19.3.1):
+  react-photoswipe-gallery@4.1.2(photoswipe@5.4.4)(react@19.3.1):
     dependencies:
       photoswipe: 5.4.4
-      prop-types: 15.8.1
       react: 19.3.1
 
   react@19.3.1: {}
