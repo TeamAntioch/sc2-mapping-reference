@@ -16,14 +16,16 @@ updates:
       # Follows the Node version we run, not the newest one.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # Has to be the exact version transformers pins. Bump it by hand with transformers (and
+      # check the file paths in next.config.mjs).
+      - dependency-name: onnxruntime-node
     groups:
       # Released together, at the same version.
       team-antioch:
         patterns: ["@team-antioch/*"]
-      # transformers pins an exact onnxruntime-node; ours has to be the same one. Check that
-      # they still match before merging (and the file paths in next.config.mjs).
+      # On its own, so a bump isn't merged without its onnxruntime-node (ignored above).
       embeddings:
-        patterns: ["@huggingface/transformers", "onnxruntime-node"]
+        patterns: ["@huggingface/transformers"]
       react:
         patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       # eslint-config-next only accepts certain eslint majors.
