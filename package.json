@@ -26,14 +26,14 @@
     "next": "16.4.6",
     "onnxruntime-node": "1.30.0",
     "photoswipe": "^5.4.4",
-    "react": "^18",
-    "react-dom": "^18",
+    "react": "^19",
+    "react-dom": "^19",
     "react-photoswipe-gallery": "^3.0.2"
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.4.6",
     "postcss": "^8",
