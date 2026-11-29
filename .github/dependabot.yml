@@ -1,0 +1,38 @@
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+updates:
+  # "npm" covers pnpm: Dependabot picks it up from pnpm-lock.yaml.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+      # As in pnpm-workspace.yaml: our own packages are used as soon as they're published.
+      exclude:
+        - "@team-antioch/*"
+    ignore:
+      # Follows the Node version we run, not the newest one.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Released together, at the same version.
+      team-antioch:
+        patterns: ["@team-antioch/*"]
+      # transformers pins an exact onnxruntime-node; ours has to be the same one. Check that
+      # they still match before merging (and the file paths in next.config.mjs).
+      embeddings:
+        patterns: ["@huggingface/transformers", "onnxruntime-node"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      # eslint-config-next only accepts certain eslint majors.
+      eslint:
+        patterns: ["eslint", "eslint-config-next"]
+      # Everything else that isn't a major. Majors get a PR each.
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
