@@ -31,6 +31,8 @@ export function useRankedEffects(
   status: RankedStatus;
   /** Jev's grade for each effect the search graded, by model path. */
   levels: ReadonlyMap<string, number>;
+  /** How many graded matches were below minLevel, so aren't listed. */
+  weakCount: number;
 } {
   const ofKinds = useMemo(
     () =>
@@ -78,25 +80,40 @@ export function useRankedEffects(
   return useMemo(() => {
     const exact = !searching || modes.exact ? nameMatches : [];
     if (!query)
-      return { effects: exact, status: { kind: "idle" }, levels: NO_LEVELS };
+      return {
+        effects: exact,
+        status: { kind: "idle" },
+        levels: NO_LEVELS,
+        weakCount: 0,
+      };
     if (answer?.query !== query)
-      return { effects: exact, status: { kind: "searching" }, levels: NO_LEVELS };
+      return {
+        effects: exact,
+        status: { kind: "searching" },
+        levels: NO_LEVELS,
+        weakCount: 0,
+      };
     const { result } = answer;
     if ("error" in result)
       return {
         effects: exact,
         status: { kind: "failed", why: result.error },
         levels: NO_LEVELS,
+        weakCount: 0,
       };
     const placed = new Set<string>(nameMatches.map((effect) => effect.file));
     const ordered: EffectSummary[] = [...exact];
+    let weakCount = 0;
     const levels = new Map<string, number>();
     for (const { file, level } of result.hits) {
       const effect = byId.get(file);
       if (!effect) continue;
       if (level !== undefined) levels.set(file, level);
       if (placed.has(file)) continue;
-      if (level !== undefined && level < minLevel) continue;
+      if (level !== undefined && level < minLevel) {
+        weakCount += 1;
+        continue;
+      }
       placed.add(file);
       ordered.push(effect);
     }
@@ -106,6 +123,7 @@ export function useRankedEffects(
         ? { kind: "ranked" }
         : { kind: "narrowed", why: result.unranked ?? "no ranking" },
       levels,
+      weakCount,
     };
   }, [query, answer, nameMatches, byId, searching, modes.exact, minLevel]);
 }

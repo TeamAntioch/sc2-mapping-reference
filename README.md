@@ -26,7 +26,8 @@ Live site: see the repository's "About" link. Source:
   - *Exact matches* (the name contains your text) are listed first; *semantic
     matches* follow.
   - Two checkboxes turn either kind off, and a *semantic certainty* slider
-    (Very strict to Very loose) sets how good a semantic match has to be.
+    (Very strict to Very loose) sets how good a semantic match has to be. When it
+    leaves nothing, the page says so and offers the weaker matches for that search.
   - These settings are kept in your browser's `localStorage`.
 - **Plain-words set search.** On the Sets page, describe the place your scene is
   in ("the bridge of a small starship", "a jungle clearing at night") and get the
@@ -221,6 +222,7 @@ with two properties, `item` (what was acted on) and `page`:
 | --- | --- | --- |
 | `Search` | the words searched | a search answers. `page` adds the kind chips picked, e.g. `sets (room)` |
 | `Search: no results` | the words searched | as well as `Search`, when nothing was listed |
+| `Search: show weaker matches` | the words searched | "Show them anyway" is clicked after the certainty cutoff hid every match. `page` as for `Search` |
 | `Download map`, `Download mod` | the file name | a Maps download link is clicked |
 | `Palette add`, `Palette remove` | the doodad's name | a ☆/★ is clicked |
 | `Palette open`, `Palette close` | how many doodads it holds | the palette is opened or closed |

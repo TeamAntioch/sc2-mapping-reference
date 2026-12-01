@@ -7,6 +7,7 @@ import {
 } from "@/app/components/item-filter";
 import { AdvancedSettings } from "@/app/components/advanced-settings";
 import { GalleryTile } from "@/app/components/gallery-tile";
+import { NoMatches } from "@/app/components/no-matches";
 import { SearchModeToggles } from "@/app/components/search-mode-toggles";
 import { PaletteToggle } from "@/app/components/palette-toggle";
 import { TileSizeSlider } from "@/app/components/tile-size-slider";
@@ -21,13 +22,14 @@ import { getEntryKey } from "@/lib/get-entry-key";
 import { getMediumUrl, getThumbnailUrl } from "@/lib/get-thumbnail-url";
 import { GalleryEntry } from "@/lib/types";
 import { useJevGrades } from "@/lib/use-jev-grades";
-import { useSearchCertainty, useSearchModes } from "@/lib/use-search-modes";
+import { useSearchModes } from "@/lib/use-search-modes";
 import {
   CARD_DETAIL_MIN_WIDTH,
   THUMBNAIL_MAX_WIDTH,
   TILE_SIZE_STEPS,
   useTileSize,
 } from "@/lib/use-tile-size";
+import { useWeakMatches } from "@/lib/use-weak-matches";
 import { useContext } from "react";
 import { Gallery, Item } from "react-photoswipe-gallery";
 
@@ -58,12 +60,17 @@ const RANKED_HINT = (
   </>
 );
 
-const statusText = (status: RankedStatus): string | undefined => {
+const statusText = (
+  status: RankedStatus,
+  showWeak: boolean,
+): string | undefined => {
   switch (status.kind) {
     case "searching":
       return "Searching… (showing name matches meanwhile)";
     case "ranked":
-      return "Best fits first, ranked by Jev.";
+      return showWeak
+        ? "Nothing fits well, so these are the weaker matches, best first, ranked by Jev."
+        : "Best fits first, ranked by Jev.";
     case "narrowed":
       return `Closest matches first: ${status.why}.`;
     case "failed":
@@ -82,14 +89,23 @@ const GalleryChildren: React.FC<GalleryProps> = ({
   const { filter } = useContext(ItemFilterContext);
   const { modes } = useSearchModes();
   const showGrades = useJevGrades();
-  const { minLevel } = useSearchCertainty();
+  const { minLevel, showWeak, show, certaintyLabel } = useWeakMatches(filter);
   const {
     items: filteredItems,
     status,
     levels,
+    weakCount,
   } = useRankedItems(items, filter, rankedSearch, modes, minLevel);
   useSearchAnalytics(filter, status, filteredItems.length);
-  const note = statusText(status);
+  const empty =
+    rankedSearch &&
+    filteredItems.length === 0 &&
+    status.kind !== "searching";
+  // "Best fits first" over an empty grid says the opposite of what happened.
+  const note =
+    empty && status.kind === "ranked"
+      ? undefined
+      : statusText(status, showWeak);
   const { step } = useTileSize();
   const { minWidth } = TILE_SIZE_STEPS[step];
   const tileUrl = (url: string) =>
@@ -101,6 +117,14 @@ const GalleryChildren: React.FC<GalleryProps> = ({
           <span className="text-cyan-400/80">{"// "}</span>
           {note}
         </p>
+      )}
+      {empty && (
+        <NoMatches
+          noun="doodads"
+          weakCount={weakCount}
+          certaintyLabel={certaintyLabel}
+          onShowWeak={show}
+        />
       )}
       <section
         className="grid gap-2 px-2"
