@@ -3,6 +3,7 @@
 import doodads from "@/app/(gallery)/doodads/doodad-list";
 import { HudTile } from "@/app/components/hud-tile";
 import { PaletteToggle } from "@/app/components/palette-toggle";
+import { track } from "@/lib/analytics";
 import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getEntryKey } from "@/lib/get-entry-key";
 import { getThumbnailUrl } from "@/lib/get-thumbnail-url";
@@ -50,6 +51,7 @@ export const PalettePanel: React.FC = () => {
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           setOpen(false);
+          track("Palette close", `${items.length} doodads`);
         }
       }}
     >
@@ -64,7 +66,10 @@ export const PalettePanel: React.FC = () => {
           type="button"
           aria-label="Close palette"
           title="Close palette"
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            setOpen(false);
+            track("Palette close", `${items.length} doodads`);
+          }}
           className="grid h-7 w-7 place-items-center border border-cyan-400/30 leading-none text-sky-200 transition-colors hover:border-orange-400 hover:text-orange-300"
         >
           ✕
@@ -128,7 +133,10 @@ export const PalettePanelButton: React.FC = () => {
     <button
       type="button"
       aria-expanded={isOpen}
-      onClick={toggleOpen}
+      onClick={() => {
+        toggleOpen();
+        track(isOpen ? "Palette close" : "Palette open", `${count} doodads`);
+      }}
       className={`border px-3 py-1 font-display text-[11px] uppercase tracking-[0.1em] transition-colors ${
         isOpen
           ? "border-orange-400 bg-orange-400/15 text-orange-200"

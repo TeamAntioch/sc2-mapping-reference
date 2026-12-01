@@ -209,6 +209,26 @@ search without asking anything. `next.config.mjs` ships each route's part of
 The project is set up for [Vercel](https://vercel.com/). Set the environment
 variables above in the project settings; `pnpm build` does the rest.
 
+### Analytics
+
+The site sends page views and a few custom events to
+[Vercel Web Analytics](https://vercel.com/docs/analytics) (`@vercel/analytics`,
+no cookies). Turn it on in the project's **Analytics** tab; until then nothing is
+collected. Custom events need the Pro plan. `lib/analytics.ts` sends them, each
+with two properties, `item` (what was acted on) and `page`:
+
+| Event | `item` | Sent when |
+| --- | --- | --- |
+| `Search` | the words searched | a search answers. `page` adds the kind chips picked, e.g. `sets (room)` |
+| `Search: no results` | the words searched | as well as `Search`, when nothing was listed |
+| `Download map`, `Download mod` | the file name | a Maps download link is clicked |
+| `Palette add`, `Palette remove` | the doodad's name | a ☆/★ is clicked |
+| `Palette open`, `Palette close` | how many doodads it holds | the palette is opened or closed |
+| `Setting: thumbnail size`, `Setting: semantic certainty` | the step's label | a slider stops for a second |
+| `Setting: exact matches`, `Setting: semantic matches` | `on` or `off` | a checkbox changes |
+
+Searches are recorded as typed, cut to 255 characters.
+
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).

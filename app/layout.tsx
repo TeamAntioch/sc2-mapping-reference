@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Chakra_Petch, Inter } from "next/font/google";
 import "./globals.css";
 
+import { Analytics } from "@vercel/analytics/next";
+
 import { SearchWarmup } from "@/app/components/search-warmup";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -29,6 +31,7 @@ export default function RootLayout({
       >
         {children}
         <SearchWarmup />
+        <Analytics />
       </body>
     </html>
   );

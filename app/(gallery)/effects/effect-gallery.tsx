@@ -11,6 +11,7 @@ import {
   KIND_WORDS,
 } from "@/app/(gallery)/effects/effect-words";
 import { useRankedEffects } from "@/app/(gallery)/effects/use-ranked-effects";
+import { useSearchAnalytics } from "@/app/components/use-search-analytics";
 import {
   ItemFilter,
   ItemFilterContext,
@@ -185,6 +186,7 @@ const EffectResults: React.FC<{
     status,
     levels,
   } = useRankedEffects(effects, filter, picked, modes, minLevel, searchRoute);
+  useSearchAnalytics(filter, status, shown.length, picked);
   const note = statusText(status);
   const { step } = useTileSize();
   const { minWidth } = TILE_SIZE_STEPS[step];

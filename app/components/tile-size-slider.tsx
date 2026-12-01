@@ -1,5 +1,6 @@
 "use client";
 
+import { trackSetting } from "@/lib/analytics";
 import { TILE_SIZE_STEPS, useTileSize } from "@/lib/use-tile-size";
 
 /** The gallery's thumbnail size, styled like the semantic certainty slider. */
@@ -20,7 +21,11 @@ export const TileSizeSlider: React.FC = () => {
         max={last}
         step={1}
         value={step}
-        onChange={(e) => setStep(Number(e.target.value))}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          setStep(next);
+          trackSetting("Setting: thumbnail size", TILE_SIZE_STEPS[next].label);
+        }}
         className="mt-1 w-full accent-cyan-400"
       />
       <div aria-hidden className="flex justify-between px-[7px]">

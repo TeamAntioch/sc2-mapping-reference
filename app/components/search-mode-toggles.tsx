@@ -1,6 +1,7 @@
 "use client";
 
 import { AdvancedSettings } from "@/app/components/advanced-settings";
+import { trackSetting } from "@/lib/analytics";
 import {
   CERTAINTY_STEPS,
   useSearchCertainty,
@@ -27,7 +28,15 @@ export const SearchModeToggles: React.FC<
         type="checkbox"
         className="accent-cyan-400"
         checked={modes[mode]}
-        onChange={(e) => setMode(mode, e.target.checked)}
+        onChange={(e) => {
+          setMode(mode, e.target.checked);
+          trackSetting(
+            mode === "exact"
+              ? "Setting: exact matches"
+              : "Setting: semantic matches",
+            e.target.checked ? "on" : "off",
+          );
+        }}
       />
       {label}
     </label>
@@ -89,7 +98,14 @@ const CertaintySlider: React.FC = () => {
         step={1}
         disabled={!modes.semantic}
         value={certainty}
-        onChange={(e) => setCertainty(Number(e.target.value))}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          setCertainty(next);
+          trackSetting(
+            "Setting: semantic certainty",
+            CERTAINTY_STEPS[next].label,
+          );
+        }}
         className="mt-1 w-full accent-cyan-400"
       />
       <div aria-hidden className="flex justify-between px-[7px]">

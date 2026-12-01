@@ -14,6 +14,7 @@ import {
   RankedStatus,
   useRankedItems,
 } from "@/app/components/use-ranked-items";
+import { useSearchAnalytics } from "@/app/components/use-search-analytics";
 import { CAPTION_ELEMENTS, captionText } from "@/lib/caption";
 import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getEntryKey } from "@/lib/get-entry-key";
@@ -87,6 +88,7 @@ const GalleryChildren: React.FC<GalleryProps> = ({
     status,
     levels,
   } = useRankedItems(items, filter, rankedSearch, modes, minLevel);
+  useSearchAnalytics(filter, status, filteredItems.length);
   const note = statusText(status);
   const { step } = useTileSize();
   const { minWidth } = TILE_SIZE_STEPS[step];

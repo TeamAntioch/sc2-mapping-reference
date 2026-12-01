@@ -5,6 +5,7 @@ import { useContext, useState } from "react";
 import type { SetKind } from "@team-antioch/sc2-asset-catalog/catalog/set-looks.js";
 
 import { useRankedSets } from "@/app/(gallery)/sets/use-ranked-sets";
+import { useSearchAnalytics } from "@/app/components/use-search-analytics";
 import {
   KIND_WORDS,
   type SetSummary,
@@ -176,6 +177,7 @@ const SetResults: React.FC<{
     status,
     levels,
   } = useRankedSets(sets, filter, picked, modes, minLevel);
+  useSearchAnalytics(filter, status, shown.length, picked);
   const note = statusText(status);
   const { step } = useTileSize();
   const { minWidth } = TILE_SIZE_STEPS[step];
