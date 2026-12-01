@@ -16,17 +16,19 @@ import {
   ItemFilterContext,
   ItemFilterProvider,
 } from "@/app/components/item-filter";
+import { NoMatches } from "@/app/components/no-matches";
 import { SearchModeToggles } from "@/app/components/search-mode-toggles";
 import { SearchWarmup } from "@/app/components/search-warmup";
 import type { RankedStatus } from "@/app/components/use-ranked-items";
 import { TileSizeSlider } from "@/app/components/tile-size-slider";
 import { useJevGrades } from "@/lib/use-jev-grades";
-import { useSearchCertainty, useSearchModes } from "@/lib/use-search-modes";
+import { useSearchModes } from "@/lib/use-search-modes";
 import {
   CARD_DETAIL_MIN_WIDTH,
   TILE_SIZE_STEPS,
   useTileSize,
 } from "@/lib/use-tile-size";
+import { useWeakMatches } from "@/lib/use-weak-matches";
 
 const HINT = (
   <>
@@ -46,12 +48,17 @@ const HINT = (
 const HELP =
   "Exact matches are sets whose name contains what you typed. Semantic matches are sets whose look fits what you meant, even when the name doesn't contain your words. Exact matches are listed first.";
 
-const statusText = (status: RankedStatus): string | undefined => {
+const statusText = (
+  status: RankedStatus,
+  showWeak: boolean,
+): string | undefined => {
   switch (status.kind) {
     case "searching":
       return "Searching… (showing name matches meanwhile)";
     case "ranked":
-      return "Best fits first, ranked by Jev.";
+      return showWeak
+        ? "Nothing fits well, so these are the weaker matches, best first, ranked by Jev."
+        : "Best fits first, ranked by Jev.";
     case "narrowed":
       return `Closest matches first: ${status.why}.`;
     case "failed":
@@ -166,8 +173,11 @@ const SetResults: React.FC<{
   const { filter } = useContext(ItemFilterContext);
   const { modes } = useSearchModes();
   const showGrades = useJevGrades();
-  const { minLevel } = useSearchCertainty();
   const [picked, setPicked] = useState<SetKind[]>([]);
+  const { minLevel, showWeak, show, certaintyLabel } = useWeakMatches(
+    filter,
+    picked,
+  );
   const toggle = (kind: SetKind) =>
     setPicked((now) =>
       now.includes(kind) ? now.filter((k) => k !== kind) : [...now, kind],
@@ -176,9 +186,15 @@ const SetResults: React.FC<{
     sets: shown,
     status,
     levels,
+    weakCount,
   } = useRankedSets(sets, filter, picked, modes, minLevel);
   useSearchAnalytics(filter, status, shown.length, picked);
-  const note = statusText(status);
+  const empty = shown.length === 0 && status.kind !== "searching";
+  // "Best fits first" over an empty grid says the opposite of what happened.
+  const note =
+    empty && status.kind === "ranked"
+      ? undefined
+      : statusText(status, showWeak);
   const { step } = useTileSize();
   const { minWidth } = TILE_SIZE_STEPS[step];
   const compact = minWidth < CARD_DETAIL_MIN_WIDTH;
@@ -191,8 +207,13 @@ const SetResults: React.FC<{
           {note}
         </p>
       )}
-      {shown.length === 0 && (
-        <p className="px-3 text-sm text-slate-500 sm:px-5">No sets match.</p>
+      {empty && (
+        <NoMatches
+          noun="sets"
+          weakCount={weakCount}
+          certaintyLabel={certaintyLabel}
+          onShowWeak={show}
+        />
       )}
       <section
         className="grid items-stretch gap-2 px-2"

@@ -34,6 +34,8 @@ export function useRankedItems(
   status: RankedStatus;
   /** Jev's grade for each entry the search graded. */
   levels: ReadonlyMap<GalleryEntry, number>;
+  /** How many graded matches were below minLevel, so aren't listed. */
+  weakCount: number;
 } {
   const nameMatches = useFilteredItems(items, filter);
   // The search is only asked when semantic matches are shown.
@@ -78,20 +80,32 @@ export function useRankedItems(
     // With no search text, or no search on this page, everything is shown whatever the toggles say.
     const exact = !searching || modes.exact ? nameMatches : [];
     if (!ask)
-      return { items: exact, status: { kind: "idle" }, levels: NO_LEVELS };
+      return {
+        items: exact,
+        status: { kind: "idle" },
+        levels: NO_LEVELS,
+        weakCount: 0,
+      };
     if (answer?.ask !== ask)
-      return { items: exact, status: { kind: "searching" }, levels: NO_LEVELS };
+      return {
+        items: exact,
+        status: { kind: "searching" },
+        levels: NO_LEVELS,
+        weakCount: 0,
+      };
     const { result } = answer;
     if ("error" in result)
       return {
         items: exact,
         status: { kind: "failed", why: result.error },
         levels: NO_LEVELS,
+        weakCount: 0,
       };
     // Exact name matches lead, in gallery order; the search's order follows for the rest.
     const placed = new Set<GalleryEntry>(nameMatches);
     const seen = new Set<string>();
     const ordered: GalleryEntry[] = [...exact];
+    let weakCount = 0;
     const levels = new Map<GalleryEntry, number>();
     for (const { image, level } of result.hits) {
       if (!image || seen.has(image)) continue;
@@ -100,7 +114,10 @@ export function useRankedItems(
         if (level !== undefined) levels.set(entry, level);
         if (placed.has(entry)) continue;
         // An unranked answer has no grades, so there is nothing to cut on.
-        if (level !== undefined && level < minLevel) continue;
+        if (level !== undefined && level < minLevel) {
+          weakCount += 1;
+          continue;
+        }
         ordered.push(entry);
       }
     }
@@ -110,6 +127,7 @@ export function useRankedItems(
         ? { kind: "ranked" }
         : { kind: "narrowed", why: result.unranked ?? "no ranking" },
       levels,
+      weakCount,
     };
   }, [ask, answer, nameMatches, byPicture, searching, modes.exact, minLevel]);
 }

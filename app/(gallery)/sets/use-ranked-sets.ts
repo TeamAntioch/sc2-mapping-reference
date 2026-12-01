@@ -29,6 +29,8 @@ export function useRankedSets(
   status: RankedStatus;
   /** Jev's grade for each set the search graded, by id. */
   levels: ReadonlyMap<string, number>;
+  /** How many graded matches were below minLevel, so aren't listed. */
+  weakCount: number;
 } {
   const ofKinds = useMemo(
     () =>
@@ -76,25 +78,40 @@ export function useRankedSets(
   return useMemo(() => {
     const exact = !searching || modes.exact ? nameMatches : [];
     if (!query)
-      return { sets: exact, status: { kind: "idle" }, levels: NO_LEVELS };
+      return {
+        sets: exact,
+        status: { kind: "idle" },
+        levels: NO_LEVELS,
+        weakCount: 0,
+      };
     if (answer?.query !== query)
-      return { sets: exact, status: { kind: "searching" }, levels: NO_LEVELS };
+      return {
+        sets: exact,
+        status: { kind: "searching" },
+        levels: NO_LEVELS,
+        weakCount: 0,
+      };
     const { result } = answer;
     if ("error" in result)
       return {
         sets: exact,
         status: { kind: "failed", why: result.error },
         levels: NO_LEVELS,
+        weakCount: 0,
       };
     const placed = new Set<string>(nameMatches.map((set) => set.id));
     const ordered: SetSummary[] = [...exact];
+    let weakCount = 0;
     const levels = new Map<string, number>();
     for (const { id, level } of result.hits) {
       const set = byId.get(id);
       if (!set) continue;
       if (level !== undefined) levels.set(id, level);
       if (placed.has(id)) continue;
-      if (level !== undefined && level < minLevel) continue;
+      if (level !== undefined && level < minLevel) {
+        weakCount += 1;
+        continue;
+      }
       placed.add(id);
       ordered.push(set);
     }
@@ -104,6 +121,7 @@ export function useRankedSets(
         ? { kind: "ranked" }
         : { kind: "narrowed", why: result.unranked ?? "no ranking" },
       levels,
+      weakCount,
     };
   }, [query, answer, nameMatches, byId, searching, modes.exact, minLevel]);
 }

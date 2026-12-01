@@ -12,6 +12,8 @@ export type AnalyticsEvent =
   | "Search"
   /** The same search, sent as well when nothing at all was listed for it. */
   | "Search: no results"
+  /** The same search, when its matches below the certainty cutoff were asked for. */
+  | "Search: show weaker matches"
   | "Download map"
   | "Download mod"
   | "Palette add"
@@ -30,6 +32,12 @@ export const currentPage = (): string =>
   typeof window === "undefined"
     ? ""
     : window.location.pathname.split("/").filter(Boolean)[0] || "home";
+
+/** The page a search was made on, with the kind chips picked: "sets (room)". */
+export const searchPage = (kinds: readonly string[]): string =>
+  kinds.length
+    ? `${currentPage()} (${[...kinds].sort().join(", ")})`
+    : currentPage();
 
 /** Sends one event; `page` defaults to the page the visitor is on. */
 export const track = (

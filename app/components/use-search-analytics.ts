@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 import type { RankedStatus } from "@/app/components/use-ranked-items";
-import { currentPage, track } from "@/lib/analytics";
+import { searchPage, track } from "@/lib/analytics";
 
 /**
  * Sends a "Search" event for each search once it has answered (or, on pages without the plain-words
@@ -26,7 +26,7 @@ export function useSearchAnalytics(
     const key = `${ask}\n${kindList}`;
     if (sent.current === key) return;
     sent.current = key;
-    const page = kindList ? `${currentPage()} (${kindList})` : currentPage();
+    const page = searchPage(kindList ? kindList.split(", ") : []);
     track("Search", ask, page);
     if (resultCount === 0) track("Search: no results", ask, page);
   }, [ask, kindList, status.kind, resultCount]);
