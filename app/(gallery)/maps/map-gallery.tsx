@@ -13,6 +13,8 @@ import {
 } from "@/app/components/item-filter";
 import { TileSizeSlider } from "@/app/components/tile-size-slider";
 import { useFilteredItems } from "@/app/components/use-filtered-items";
+import { useSearchAnalytics } from "@/app/components/use-search-analytics";
+import { track } from "@/lib/analytics";
 import { CAPTION_ELEMENTS, captionText } from "@/lib/caption";
 import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getMediumUrl, getThumbnailUrl } from "@/lib/get-thumbnail-url";
@@ -33,6 +35,8 @@ const HINT = (
   </>
 );
 
+const IDLE = { kind: "idle" } as const;
+
 const sizeText = (bytes: number) =>
   bytes < 1e6
     ? `${Math.max(1, Math.round(bytes / 1e3))} KB`
@@ -46,10 +50,13 @@ const DownloadLink: React.FC<{
   bytes: number;
   text: string;
   label: string;
-}> = ({ file, bytes, text, label }) => (
+  /** Which download this is, for analytics. */
+  event: "Download map" | "Download mod";
+}> = ({ file, bytes, text, label, event }) => (
   <a
     href={`/maps/${encodeURIComponent(file)}`}
     download={file}
+    onClick={() => track(event, file)}
     aria-label={label}
     className="flex flex-wrap items-baseline justify-between gap-x-2 bg-cyan-400/20 px-2 py-1.5 font-display text-[11px] font-semibold uppercase tracking-wider text-cyan-100 transition-colors hover:bg-cyan-400/35 focus-visible:outline-2 focus-visible:outline-cyan-300"
   >
@@ -76,6 +83,7 @@ const MapTiles: React.FC = () => {
     [],
   );
   const shown = useFilteredItems(searchable, filter);
+  useSearchAnalytics(filter, IDLE, shown.length);
   const { step } = useTileSize();
   const { minWidth } = TILE_SIZE_STEPS[step];
   const compact = minWidth < CARD_DETAIL_MIN_WIDTH;
@@ -121,6 +129,7 @@ const MapTiles: React.FC = () => {
                   file={map.file}
                   bytes={map.bytes}
                   text="Download map"
+                  event="Download map"
                   label={`Download ${titleOf(map)}, ${sizeText(map.bytes)}`}
                 />
                 {map.mod && (
@@ -128,6 +137,7 @@ const MapTiles: React.FC = () => {
                     file={map.mod}
                     bytes={map.modBytes ?? 0}
                     text="Required mod"
+                    event="Download mod"
                     label={`Download ${map.mod}, the mod ${titleOf(map)} needs, ${sizeText(map.modBytes ?? 0)}`}
                   />
                 )}
