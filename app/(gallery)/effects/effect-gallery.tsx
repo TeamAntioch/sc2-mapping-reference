@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { EffectKind } from "@team-antioch/sc2-asset-catalog/catalog/effect-looks.js";
 
@@ -10,32 +10,10 @@ import {
   type EffectSummary,
   KIND_WORDS,
 } from "@/app/(gallery)/effects/effect-words";
-import {
-  ItemFilter,
-  ItemFilterContext,
-  ItemFilterProvider,
-} from "@/app/components/item-filter";
-import { NoMatches } from "@/app/components/no-matches";
-import { SearchModeToggles } from "@/app/components/search-mode-toggles";
-import { SearchWarmup } from "@/app/components/search-warmup";
-import { TileSizeSlider } from "@/app/components/tile-size-slider";
+import { SearchedGallery } from "@/app/components/searched-gallery";
 import type { EffectHit } from "@/lib/effect-search/search";
-import {
-  type RankedStatus,
-  SEARCH_ROUTES,
-  type SearchRoute,
-} from "@/lib/ranked-search/client";
-import {
-  type RankedSearchClient,
-  useRankedSearch,
-} from "@/lib/ranked-search/use-ranked-search";
-import { useJevGrades } from "@/lib/use-jev-grades";
-import { useSearchModes } from "@/lib/use-search-modes";
-import {
-  CARD_DETAIL_MIN_WIDTH,
-  TILE_SIZE_STEPS,
-  useTileSize,
-} from "@/lib/use-tile-size";
+import { SEARCH_ROUTES, type SearchRoute } from "@/lib/ranked-search/client";
+import type { RankedSearchClient } from "@/lib/ranked-search/use-ranked-search";
 
 const HINT = (
   <>
@@ -54,8 +32,6 @@ const HINT = (
   </>
 );
 
-const HELP =
-  "Exact matches are effects whose name contains what you typed. Semantic matches are effects whose look fits what you meant, even when the name doesn't contain your words. Exact matches are listed first.";
 
 const effectSearch = (
   route: SearchRoute,
@@ -72,25 +48,6 @@ export const EFFECT_SEARCHES = {
   hots: effectSearch(SEARCH_ROUTES.hotsEffects),
 } as const;
 
-const statusText = (
-  status: RankedStatus,
-  showWeak: boolean,
-): string | undefined => {
-  switch (status.kind) {
-    case "searching":
-      return "Searching… (showing name matches meanwhile)";
-    case "ranked":
-      return showWeak
-        ? "Nothing fits well, so these are the weaker matches, best first, ranked by Jev."
-        : "Best fits first, ranked by Jev.";
-    case "narrowed":
-      return `Closest matches first: ${status.why}.`;
-    case "failed":
-      return `The search couldn't run (${status.why}), so these are name matches.`;
-    default:
-      return undefined;
-  }
-};
 
 const EffectTile: React.FC<{
   effect: EffectSummary;
@@ -152,40 +109,6 @@ const EffectTile: React.FC<{
   </button>
 );
 
-const KindChips: React.FC<{
-  kinds: readonly { kind: EffectKind; count: number }[];
-  picked: readonly EffectKind[];
-  toggle: (kind: EffectKind) => void;
-}> = ({ kinds, picked, toggle }) => (
-  <div
-    role="group"
-    aria-label="Kinds of effect"
-    className="mb-3 flex flex-wrap items-center gap-2 px-3 font-display text-[11px] sm:px-5 uppercase tracking-[0.12em]"
-  >
-    {kinds.map(({ kind, count }) => {
-      const on = picked.includes(kind);
-      return (
-        <button
-          key={kind}
-          type="button"
-          aria-pressed={on}
-          title={KIND_WORDS[kind]}
-          onClick={() => toggle(kind)}
-          className={`clip-tab px-3 py-1 transition-colors ${
-            on
-              ? "bg-cyan-400/25 text-cyan-50 shadow-[inset_0_-2px_0_#22d3ee]"
-              : "bg-slate-900/60 text-sky-300 hover:bg-cyan-400/10 hover:text-cyan-100"
-          }`}
-        >
-          {kind} <span className="text-sky-300/50">[{count}]</span>
-        </button>
-      );
-    })}
-    <span className="font-sans text-xs normal-case tracking-normal text-slate-500">
-      {picked.length ? "" : "None picked: every kind is shown."}
-    </span>
-  </div>
-);
 
 /** The effect a page address's hash names (`#Protoss/Blink/Blink`), so an opened effect can be linked to. */
 const hashMedia = (): string =>
@@ -193,45 +116,28 @@ const hashMedia = (): string =>
     ? ""
     : decodeURIComponent(window.location.hash.replace(/^#/, ""));
 
-const EffectResults: React.FC<{
+
+/**
+ * An effects gallery: StarCraft II's by default, or another set of effects filmed the same way
+ * (Heroes of the Storm's), with its own search, media folder and hint. Opening an effect shows its
+ * clip and key frames, and names it in the address's hash.
+ */
+export const EffectGallery: React.FC<{
   effects: EffectSummary[];
   kinds: readonly { kind: EffectKind; count: number }[];
-  search: RankedSearchClient<EffectSummary, EffectHit, EffectKind>;
-  mediaBase: string;
-}> = ({ effects, kinds, search, mediaBase }) => {
-  const { filter } = useContext(ItemFilterContext);
-  const { modes } = useSearchModes();
-  const showGrades = useJevGrades();
-  const [picked, setPicked] = useState<EffectKind[]>([]);
+  /** The search asked for semantic matches. */
+  search?: keyof typeof EFFECT_SEARCHES;
+  /** Where the effects' media is served, at each model's path under Assets/Effects. */
+  mediaBase?: string;
+  hint?: React.ReactNode;
+}> = ({
+  effects,
+  kinds,
+  search = "sc2",
+  mediaBase = "/effects",
+  hint = HINT,
+}) => {
   const [opened, setOpened] = useState<string>("");
-  const toggle = (kind: EffectKind) =>
-    setPicked((now) =>
-      now.includes(kind) ? now.filter((k) => k !== kind) : [...now, kind],
-    );
-  const {
-    items: shown,
-    status,
-    levels,
-    weakCount,
-    showWeak,
-    showWeaker,
-    certaintyLabel,
-  } = useRankedSearch({
-    search,
-    items: effects,
-    filter,
-    kinds: picked,
-    modes,
-  });
-  const empty = shown.length === 0 && status.kind !== "searching";
-  // "Best fits first" over an empty grid says the opposite of what happened.
-  const note =
-    empty && status.kind === "ranked"
-      ? undefined
-      : statusText(status, showWeak);
-  const { step } = useTileSize();
-  const { minWidth } = TILE_SIZE_STEPS[step];
-  const compact = minWidth < CARD_DETAIL_MIN_WIDTH;
   const byMedia = useMemo(
     () => new Map(effects.map((effect) => [effect.media, effect])),
     [effects],
@@ -259,85 +165,28 @@ const EffectResults: React.FC<{
   }, []);
 
   return (
-    <div className="pt-3">
-      <KindChips kinds={kinds} picked={picked} toggle={toggle} />
-      {note && (
-        <p className="mb-2 px-3 font-display text-xs tracking-wide text-sky-300/70 sm:px-5">
-          <span className="text-cyan-400/80">{"// "}</span>
-          {note}
-        </p>
-      )}
-      {empty && (
-        <NoMatches
-          noun="effects"
-          weakCount={weakCount}
-          certaintyLabel={certaintyLabel}
-          onShowWeak={showWeaker}
+    <SearchedGallery
+      search={EFFECT_SEARCHES[search]}
+      items={effects}
+      noun={{ plural: "effects", singular: "effect" }}
+      judgedBy="look"
+      hint={hint}
+      kinds={{ counts: kinds, words: KIND_WORDS }}
+      tileKey={(effect) => effect.file}
+      renderTile={(effect, { level, compact }) => (
+        <EffectTile
+          compact={compact}
+          effect={effect}
+          open={() => open(effect)}
+          {...(level !== undefined ? { level } : {})}
         />
       )}
-      <section
-        className="grid items-stretch gap-2 px-2"
-        style={{
-          gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))`,
-        }}
-      >
-        {shown.map((effect) => (
-          <EffectTile
-            compact={compact}
-            key={effect.file}
-            effect={effect}
-            open={() => open(effect)}
-            {...(showGrades && levels.has(effect)
-              ? { level: levels.get(effect) }
-              : {})}
-          />
-        ))}
-      </section>
+    >
       <EffectViewer
         effect={byMedia.get(opened)}
         onClose={close}
         mediaBase={mediaBase}
       />
-    </div>
+    </SearchedGallery>
   );
 };
-
-/**
- * An effects gallery: StarCraft II's by default, or another set of effects filmed the same way
- * (Heroes of the Storm's), with its own search route, media folder and hint.
- */
-export const EffectGallery: React.FC<{
-  effects: EffectSummary[];
-  kinds: readonly { kind: EffectKind; count: number }[];
-  /** The search asked for semantic matches. */
-  search?: keyof typeof EFFECT_SEARCHES;
-  /** Where the effects' media is served, at each model's path under Assets/Effects. */
-  mediaBase?: string;
-  hint?: React.ReactNode;
-}> = ({
-  effects,
-  kinds,
-  search = "sc2",
-  mediaBase = "/effects",
-  hint = HINT,
-}) => (
-  <section>
-    <ItemFilterProvider>
-      <ItemFilter
-        hint={hint}
-        controls={
-          <SearchModeToggles help={HELP}>
-            <TileSizeSlider />
-          </SearchModeToggles>
-        }
-      />
-      <EffectResults
-        effects={effects}
-        kinds={kinds}
-        search={EFFECT_SEARCHES[search]}
-        mediaBase={mediaBase}
-      />
-    </ItemFilterProvider>
-    <SearchWarmup route={EFFECT_SEARCHES[search].route} />
-  </section>
-);

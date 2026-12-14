@@ -1,12 +1,7 @@
 "use client";
 
-import doodads from "@/app/(gallery)/doodads/doodad-list";
-import { GalleryPage } from "@/app/components/gallery-page";
+import { DoodadGallery } from "@/app/(gallery)/doodads/doodad-gallery";
 
-const DoodadGallery: React.FC = () => {
-  return (
-    <GalleryPage items={doodads} slug="doodads" paletteEnabled rankedSearch />
-  );
-};
+const DoodadsPage: React.FC = () => <DoodadGallery />;
 
-export default DoodadGallery;
+export default DoodadsPage;

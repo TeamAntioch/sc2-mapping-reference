@@ -1,7 +1,5 @@
 "use client";
 
-import { useContext, useState } from "react";
-
 import type { SetKind } from "@team-antioch/sc2-asset-catalog/catalog/set-looks.js";
 
 import {
@@ -9,31 +7,10 @@ import {
   type SetSummary,
   sizeText,
 } from "@/app/(gallery)/sets/set-words";
-import {
-  ItemFilter,
-  ItemFilterContext,
-  ItemFilterProvider,
-} from "@/app/components/item-filter";
-import { NoMatches } from "@/app/components/no-matches";
-import { SearchModeToggles } from "@/app/components/search-mode-toggles";
-import { SearchWarmup } from "@/app/components/search-warmup";
-import { TileSizeSlider } from "@/app/components/tile-size-slider";
-import {
-  type RankedStatus,
-  SEARCH_ROUTES,
-} from "@/lib/ranked-search/client";
-import {
-  type RankedSearchClient,
-  useRankedSearch,
-} from "@/lib/ranked-search/use-ranked-search";
+import { SearchedGallery } from "@/app/components/searched-gallery";
+import { SEARCH_ROUTES } from "@/lib/ranked-search/client";
+import type { RankedSearchClient } from "@/lib/ranked-search/use-ranked-search";
 import type { SetHit } from "@/lib/set-search/search";
-import { useJevGrades } from "@/lib/use-jev-grades";
-import { useSearchModes } from "@/lib/use-search-modes";
-import {
-  CARD_DETAIL_MIN_WIDTH,
-  TILE_SIZE_STEPS,
-  useTileSize,
-} from "@/lib/use-tile-size";
 
 const HINT = (
   <>
@@ -50,8 +27,6 @@ const HINT = (
   </>
 );
 
-const HELP =
-  "Exact matches are sets whose name contains what you typed. Semantic matches are sets whose look fits what you meant, even when the name doesn't contain your words. Exact matches are listed first.";
 
 const SET_SEARCH: RankedSearchClient<SetSummary, SetHit, SetKind> = {
   route: SEARCH_ROUTES.sets,
@@ -60,25 +35,6 @@ const SET_SEARCH: RankedSearchClient<SetSummary, SetHit, SetKind> = {
   kindOf: (set) => set.kind,
 };
 
-const statusText = (
-  status: RankedStatus,
-  showWeak: boolean,
-): string | undefined => {
-  switch (status.kind) {
-    case "searching":
-      return "Searching… (showing name matches meanwhile)";
-    case "ranked":
-      return showWeak
-        ? "Nothing fits well, so these are the weaker matches, best first, ranked by Jev."
-        : "Best fits first, ranked by Jev.";
-    case "narrowed":
-      return `Closest matches first: ${status.why}.`;
-    case "failed":
-      return `The search couldn't run (${status.why}), so these are name matches.`;
-    default:
-      return undefined;
-  }
-};
 
 const SetTile: React.FC<{
   set: SetSummary;
@@ -143,131 +99,24 @@ const SetTile: React.FC<{
   );
 };
 
-const KindChips: React.FC<{
-  kinds: readonly { kind: SetKind; count: number }[];
-  picked: readonly SetKind[];
-  toggle: (kind: SetKind) => void;
-}> = ({ kinds, picked, toggle }) => (
-  <div
-    role="group"
-    aria-label="Kinds of set"
-    className="mb-3 flex flex-wrap items-center gap-2 px-3 font-display text-[11px] sm:px-5 uppercase tracking-[0.12em]"
-  >
-    {kinds.map(({ kind, count }) => {
-      const on = picked.includes(kind);
-      return (
-        <button
-          key={kind}
-          type="button"
-          aria-pressed={on}
-          title={KIND_WORDS[kind]}
-          onClick={() => toggle(kind)}
-          className={`clip-tab px-3 py-1 transition-colors ${
-            on
-              ? "bg-cyan-400/25 text-cyan-50 shadow-[inset_0_-2px_0_#22d3ee]"
-              : "bg-slate-900/60 text-sky-300 hover:bg-cyan-400/10 hover:text-cyan-100"
-          }`}
-        >
-          {kind} <span className="text-sky-300/50">[{count}]</span>
-        </button>
-      );
-    })}
-    <span className="font-sans text-xs normal-case tracking-normal text-slate-500">
-      {picked.length ? "" : "None picked: every kind is shown."}
-    </span>
-  </div>
-);
-
-const SetResults: React.FC<{
-  sets: SetSummary[];
-  kinds: readonly { kind: SetKind; count: number }[];
-}> = ({ sets, kinds }) => {
-  const { filter } = useContext(ItemFilterContext);
-  const { modes } = useSearchModes();
-  const showGrades = useJevGrades();
-  const [picked, setPicked] = useState<SetKind[]>([]);
-  const toggle = (kind: SetKind) =>
-    setPicked((now) =>
-      now.includes(kind) ? now.filter((k) => k !== kind) : [...now, kind],
-    );
-  const {
-    items: shown,
-    status,
-    levels,
-    weakCount,
-    showWeak,
-    showWeaker,
-    certaintyLabel,
-  } = useRankedSearch({
-    search: SET_SEARCH,
-    items: sets,
-    filter,
-    kinds: picked,
-    modes,
-  });
-  const empty = shown.length === 0 && status.kind !== "searching";
-  // "Best fits first" over an empty grid says the opposite of what happened.
-  const note =
-    empty && status.kind === "ranked"
-      ? undefined
-      : statusText(status, showWeak);
-  const { step } = useTileSize();
-  const { minWidth } = TILE_SIZE_STEPS[step];
-  const compact = minWidth < CARD_DETAIL_MIN_WIDTH;
-  return (
-    <div className="pt-3">
-      <KindChips kinds={kinds} picked={picked} toggle={toggle} />
-      {note && (
-        <p className="mb-2 px-3 font-display text-xs tracking-wide text-sky-300/70 sm:px-5">
-          <span className="text-cyan-400/80">{"// "}</span>
-          {note}
-        </p>
-      )}
-      {empty && (
-        <NoMatches
-          noun="sets"
-          weakCount={weakCount}
-          certaintyLabel={certaintyLabel}
-          onShowWeak={showWeaker}
-        />
-      )}
-      <section
-        className="grid items-stretch gap-2 px-2"
-        style={{
-          gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))`,
-        }}
-      >
-        {shown.map((set) => (
-          <SetTile
-            compact={compact}
-            key={set.id}
-            set={set}
-            {...(showGrades && levels.has(set)
-              ? { level: levels.get(set) }
-              : {})}
-          />
-        ))}
-      </section>
-    </div>
-  );
-};
-
 export const SetGallery: React.FC<{
   sets: SetSummary[];
   kinds: readonly { kind: SetKind; count: number }[];
 }> = ({ sets, kinds }) => (
-  <section>
-    <ItemFilterProvider>
-      <ItemFilter
-        hint={HINT}
-        controls={
-          <SearchModeToggles help={HELP}>
-            <TileSizeSlider />
-          </SearchModeToggles>
-        }
+  <SearchedGallery
+    search={SET_SEARCH}
+    items={sets}
+    noun={{ plural: "sets", singular: "set" }}
+    judgedBy="look"
+    hint={HINT}
+    kinds={{ counts: kinds, words: KIND_WORDS }}
+    tileKey={(set) => set.id}
+    renderTile={(set, { level, compact }) => (
+      <SetTile
+        compact={compact}
+        set={set}
+        {...(level !== undefined ? { level } : {})}
       />
-      <SetResults sets={sets} kinds={kinds} />
-    </ItemFilterProvider>
-    <SearchWarmup route={SEARCH_ROUTES.sets} />
-  </section>
+    )}
+  />
 );
