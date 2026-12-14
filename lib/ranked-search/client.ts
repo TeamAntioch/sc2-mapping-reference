@@ -50,20 +50,26 @@ export const searchQuery = (ask: string, kinds: readonly string[]): string => {
   return `q=${encodeURIComponent(ask)}${kindParam ? `&kind=${kindParam}` : ""}`;
 };
 
-/** Asks a gallery's search; an aborted ask rejects, anything else answers. */
+/**
+ * Asks a gallery's search; an aborted Ask rejects, however far it got (an abort while the body is
+ * read would otherwise look like an unreadable answer), and anything else answers.
+ */
 export async function fetchRankedAnswer<Hit>(
   route: SearchRoute,
   query: string,
   signal: AbortSignal,
 ): Promise<FetchedAnswer<Hit>> {
+  let answer: FetchedAnswer<Hit>;
   try {
     const response = await fetch(`${route}?${query}`, { signal });
     const body: unknown = await response.json().catch(() => undefined);
-    return readAnswer<Hit>(response, body);
+    answer = readAnswer<Hit>(response, body);
   } catch (error) {
     if (signal.aborted) throw error;
     return { error: (error as Error).message };
   }
+  signal.throwIfAborted();
+  return answer;
 }
 
 export type Merged<T> = {

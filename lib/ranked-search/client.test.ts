@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { mergeRanked, readAnswer, searchQuery } from "@/lib/ranked-search/client";
+import {
+  fetchRankedAnswer,
+  mergeRanked,
+  readAnswer,
+  SEARCH_ROUTES,
+  searchQuery,
+} from "@/lib/ranked-search/client";
 
 type Item = { readonly id: string; readonly picture: string };
 type Hit = { readonly image?: string; readonly level?: number };
@@ -161,5 +167,42 @@ describe("searchQuery", () => {
     expect(searchQuery("bar", ["room", "exterior"])).toBe(
       "q=bar&kind=exterior,room",
     );
+  });
+});
+
+describe("fetchRankedAnswer", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("rejects an Ask aborted while its answer is read, not calling it unreadable", async () => {
+    const controller = new AbortController();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        // The headers came; the Ask is replaced while the body streams in.
+        json: async () => {
+          controller.abort();
+          throw new DOMException("aborted", "AbortError");
+        },
+      })),
+    );
+
+    await expect(
+      fetchRankedAnswer(SEARCH_ROUTES.sets, "q=bar", controller.signal),
+    ).rejects.toThrow();
+  });
+
+  it("answers a failed fetch with its error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("Failed to fetch");
+      }),
+    );
+
+    await expect(
+      fetchRankedAnswer(SEARCH_ROUTES.sets, "q=bar", new AbortController().signal),
+    ).resolves.toEqual({ error: "Failed to fetch" });
   });
 });
