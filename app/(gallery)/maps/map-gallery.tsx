@@ -13,7 +13,7 @@ import {
 } from "@/app/components/item-filter";
 import { TileSizeSlider } from "@/app/components/tile-size-slider";
 import { useFilteredItems } from "@/app/components/use-filtered-items";
-import { useSearchAnalytics } from "@/app/components/use-search-analytics";
+import { useSearchEvents } from "@/app/components/use-search-events";
 import { track } from "@/lib/analytics";
 import { CAPTION_ELEMENTS, captionText } from "@/lib/caption";
 import { fitPlaceholder } from "@/lib/fit-placeholder";
@@ -34,8 +34,6 @@ const HINT = (
     separate terms with commas. Please credit the author if you build on one.
   </>
 );
-
-const IDLE = { kind: "idle" } as const;
 
 const sizeText = (bytes: number) =>
   bytes < 1e6
@@ -83,7 +81,11 @@ const MapTiles: React.FC = () => {
     [],
   );
   const shown = useFilteredItems(searchable, filter);
-  useSearchAnalytics(filter, IDLE, shown.length);
+  useSearchEvents({
+    ask: filter.trim(),
+    settled: true,
+    resultCount: shown.length,
+  });
   const { step } = useTileSize();
   const { minWidth } = TILE_SIZE_STEPS[step];
   const compact = minWidth < CARD_DETAIL_MIN_WIDTH;

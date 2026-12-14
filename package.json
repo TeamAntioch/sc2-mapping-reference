@@ -34,11 +34,13 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.4.6",
+    "jsdom": "^31.3.0",
     "postcss": "^8",
     "sharp": "0.35.5",
     "tailwindcss": "^4.3.5",

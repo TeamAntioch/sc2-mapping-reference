@@ -47,7 +47,7 @@ const HotsEffectsPage: React.FC = () => {
     <EffectGallery
       effects={effects}
       kinds={kinds}
-      searchRoute="/api/hots-effect-search"
+      search="hots"
       mediaBase={HOTS_EFFECT_MEDIA_BASE}
       hint={<HotsHint />}
     />

@@ -10,8 +10,6 @@ import {
   type EffectSummary,
   KIND_WORDS,
 } from "@/app/(gallery)/effects/effect-words";
-import { useRankedEffects } from "@/app/(gallery)/effects/use-ranked-effects";
-import { useSearchAnalytics } from "@/app/components/use-search-analytics";
 import {
   ItemFilter,
   ItemFilterContext,
@@ -20,8 +18,17 @@ import {
 import { NoMatches } from "@/app/components/no-matches";
 import { SearchModeToggles } from "@/app/components/search-mode-toggles";
 import { SearchWarmup } from "@/app/components/search-warmup";
-import type { RankedStatus } from "@/app/components/use-ranked-items";
 import { TileSizeSlider } from "@/app/components/tile-size-slider";
+import type { EffectHit } from "@/lib/effect-search/search";
+import {
+  type RankedStatus,
+  SEARCH_ROUTES,
+  type SearchRoute,
+} from "@/lib/ranked-search/client";
+import {
+  type RankedSearchClient,
+  useRankedSearch,
+} from "@/lib/ranked-search/use-ranked-search";
 import { useJevGrades } from "@/lib/use-jev-grades";
 import { useSearchModes } from "@/lib/use-search-modes";
 import {
@@ -29,7 +36,6 @@ import {
   TILE_SIZE_STEPS,
   useTileSize,
 } from "@/lib/use-tile-size";
-import { useWeakMatches } from "@/lib/use-weak-matches";
 
 const HINT = (
   <>
@@ -50,6 +56,21 @@ const HINT = (
 
 const HELP =
   "Exact matches are effects whose name contains what you typed. Semantic matches are effects whose look fits what you meant, even when the name doesn't contain your words. Exact matches are listed first.";
+
+const effectSearch = (
+  route: SearchRoute,
+): RankedSearchClient<EffectSummary, EffectHit, EffectKind> => ({
+  route,
+  itemKey: (effect) => effect.file,
+  hitKey: (hit) => hit.file,
+  kindOf: (effect) => effect.kind,
+});
+
+/** StarCraft II's effects and Heroes of the Storm's, each asked of its own search. */
+export const EFFECT_SEARCHES = {
+  sc2: effectSearch(SEARCH_ROUTES.effects),
+  hots: effectSearch(SEARCH_ROUTES.hotsEffects),
+} as const;
 
 const statusText = (
   status: RankedStatus,
@@ -175,29 +196,33 @@ const hashMedia = (): string =>
 const EffectResults: React.FC<{
   effects: EffectSummary[];
   kinds: readonly { kind: EffectKind; count: number }[];
-  searchRoute: string;
+  search: RankedSearchClient<EffectSummary, EffectHit, EffectKind>;
   mediaBase: string;
-}> = ({ effects, kinds, searchRoute, mediaBase }) => {
+}> = ({ effects, kinds, search, mediaBase }) => {
   const { filter } = useContext(ItemFilterContext);
   const { modes } = useSearchModes();
   const showGrades = useJevGrades();
   const [picked, setPicked] = useState<EffectKind[]>([]);
   const [opened, setOpened] = useState<string>("");
-  const { minLevel, showWeak, show, certaintyLabel } = useWeakMatches(
-    filter,
-    picked,
-  );
   const toggle = (kind: EffectKind) =>
     setPicked((now) =>
       now.includes(kind) ? now.filter((k) => k !== kind) : [...now, kind],
     );
   const {
-    effects: shown,
+    items: shown,
     status,
     levels,
     weakCount,
-  } = useRankedEffects(effects, filter, picked, modes, minLevel, searchRoute);
-  useSearchAnalytics(filter, status, shown.length, picked);
+    showWeak,
+    showWeaker,
+    certaintyLabel,
+  } = useRankedSearch({
+    search,
+    items: effects,
+    filter,
+    kinds: picked,
+    modes,
+  });
   const empty = shown.length === 0 && status.kind !== "searching";
   // "Best fits first" over an empty grid says the opposite of what happened.
   const note =
@@ -247,7 +272,7 @@ const EffectResults: React.FC<{
           noun="effects"
           weakCount={weakCount}
           certaintyLabel={certaintyLabel}
-          onShowWeak={show}
+          onShowWeak={showWeaker}
         />
       )}
       <section
@@ -262,8 +287,8 @@ const EffectResults: React.FC<{
             key={effect.file}
             effect={effect}
             open={() => open(effect)}
-            {...(showGrades && levels.has(effect.file)
-              ? { level: levels.get(effect.file) }
+            {...(showGrades && levels.has(effect)
+              ? { level: levels.get(effect) }
               : {})}
           />
         ))}
@@ -285,14 +310,14 @@ export const EffectGallery: React.FC<{
   effects: EffectSummary[];
   kinds: readonly { kind: EffectKind; count: number }[];
   /** The search asked for semantic matches. */
-  searchRoute?: string;
+  search?: keyof typeof EFFECT_SEARCHES;
   /** Where the effects' media is served, at each model's path under Assets/Effects. */
   mediaBase?: string;
   hint?: React.ReactNode;
 }> = ({
   effects,
   kinds,
-  searchRoute = "/api/effect-search",
+  search = "sc2",
   mediaBase = "/effects",
   hint = HINT,
 }) => (
@@ -309,10 +334,10 @@ export const EffectGallery: React.FC<{
       <EffectResults
         effects={effects}
         kinds={kinds}
-        searchRoute={searchRoute}
+        search={EFFECT_SEARCHES[search]}
         mediaBase={mediaBase}
       />
     </ItemFilterProvider>
-    <SearchWarmup route={searchRoute} />
+    <SearchWarmup route={EFFECT_SEARCHES[search].route} />
   </section>
 );

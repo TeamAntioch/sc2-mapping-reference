@@ -4,8 +4,6 @@ import { useContext, useState } from "react";
 
 import type { SetKind } from "@team-antioch/sc2-asset-catalog/catalog/set-looks.js";
 
-import { useRankedSets } from "@/app/(gallery)/sets/use-ranked-sets";
-import { useSearchAnalytics } from "@/app/components/use-search-analytics";
 import {
   KIND_WORDS,
   type SetSummary,
@@ -19,8 +17,16 @@ import {
 import { NoMatches } from "@/app/components/no-matches";
 import { SearchModeToggles } from "@/app/components/search-mode-toggles";
 import { SearchWarmup } from "@/app/components/search-warmup";
-import type { RankedStatus } from "@/app/components/use-ranked-items";
 import { TileSizeSlider } from "@/app/components/tile-size-slider";
+import {
+  type RankedStatus,
+  SEARCH_ROUTES,
+} from "@/lib/ranked-search/client";
+import {
+  type RankedSearchClient,
+  useRankedSearch,
+} from "@/lib/ranked-search/use-ranked-search";
+import type { SetHit } from "@/lib/set-search/search";
 import { useJevGrades } from "@/lib/use-jev-grades";
 import { useSearchModes } from "@/lib/use-search-modes";
 import {
@@ -28,7 +34,6 @@ import {
   TILE_SIZE_STEPS,
   useTileSize,
 } from "@/lib/use-tile-size";
-import { useWeakMatches } from "@/lib/use-weak-matches";
 
 const HINT = (
   <>
@@ -47,6 +52,13 @@ const HINT = (
 
 const HELP =
   "Exact matches are sets whose name contains what you typed. Semantic matches are sets whose look fits what you meant, even when the name doesn't contain your words. Exact matches are listed first.";
+
+const SET_SEARCH: RankedSearchClient<SetSummary, SetHit, SetKind> = {
+  route: SEARCH_ROUTES.sets,
+  itemKey: (set) => set.id,
+  hitKey: (hit) => hit.id,
+  kindOf: (set) => set.kind,
+};
 
 const statusText = (
   status: RankedStatus,
@@ -174,21 +186,25 @@ const SetResults: React.FC<{
   const { modes } = useSearchModes();
   const showGrades = useJevGrades();
   const [picked, setPicked] = useState<SetKind[]>([]);
-  const { minLevel, showWeak, show, certaintyLabel } = useWeakMatches(
-    filter,
-    picked,
-  );
   const toggle = (kind: SetKind) =>
     setPicked((now) =>
       now.includes(kind) ? now.filter((k) => k !== kind) : [...now, kind],
     );
   const {
-    sets: shown,
+    items: shown,
     status,
     levels,
     weakCount,
-  } = useRankedSets(sets, filter, picked, modes, minLevel);
-  useSearchAnalytics(filter, status, shown.length, picked);
+    showWeak,
+    showWeaker,
+    certaintyLabel,
+  } = useRankedSearch({
+    search: SET_SEARCH,
+    items: sets,
+    filter,
+    kinds: picked,
+    modes,
+  });
   const empty = shown.length === 0 && status.kind !== "searching";
   // "Best fits first" over an empty grid says the opposite of what happened.
   const note =
@@ -212,7 +228,7 @@ const SetResults: React.FC<{
           noun="sets"
           weakCount={weakCount}
           certaintyLabel={certaintyLabel}
-          onShowWeak={show}
+          onShowWeak={showWeaker}
         />
       )}
       <section
@@ -226,8 +242,8 @@ const SetResults: React.FC<{
             compact={compact}
             key={set.id}
             set={set}
-            {...(showGrades && levels.has(set.id)
-              ? { level: levels.get(set.id) }
+            {...(showGrades && levels.has(set)
+              ? { level: levels.get(set) }
               : {})}
           />
         ))}
@@ -252,6 +268,6 @@ export const SetGallery: React.FC<{
       />
       <SetResults sets={sets} kinds={kinds} />
     </ItemFilterProvider>
-    <SearchWarmup route="/api/set-search" />
+    <SearchWarmup route={SEARCH_ROUTES.sets} />
   </section>
 );

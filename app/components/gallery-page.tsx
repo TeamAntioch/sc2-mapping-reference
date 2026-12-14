@@ -11,15 +11,19 @@ import { NoMatches } from "@/app/components/no-matches";
 import { SearchModeToggles } from "@/app/components/search-mode-toggles";
 import { PaletteToggle } from "@/app/components/palette-toggle";
 import { TileSizeSlider } from "@/app/components/tile-size-slider";
-import {
-  RankedStatus,
-  useRankedItems,
-} from "@/app/components/use-ranked-items";
-import { useSearchAnalytics } from "@/app/components/use-search-analytics";
 import { CAPTION_ELEMENTS, captionText } from "@/lib/caption";
+import type { DoodadHit } from "@/lib/doodad-search/search";
 import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getEntryKey } from "@/lib/get-entry-key";
 import { getMediumUrl, getThumbnailUrl } from "@/lib/get-thumbnail-url";
+import {
+  type RankedStatus,
+  SEARCH_ROUTES,
+} from "@/lib/ranked-search/client";
+import {
+  type RankedSearchClient,
+  useRankedSearch,
+} from "@/lib/ranked-search/use-ranked-search";
 import { GalleryEntry } from "@/lib/types";
 import { useJevGrades } from "@/lib/use-jev-grades";
 import { useSearchModes } from "@/lib/use-search-modes";
@@ -29,7 +33,6 @@ import {
   TILE_SIZE_STEPS,
   useTileSize,
 } from "@/lib/use-tile-size";
-import { useWeakMatches } from "@/lib/use-weak-matches";
 import { useContext } from "react";
 import { Gallery, Item } from "react-photoswipe-gallery";
 
@@ -60,6 +63,13 @@ const RANKED_HINT = (
   </>
 );
 
+/** Each doodad search hit is shown through its gallery picture, so doodads with none aren't shown. */
+const DOODAD_SEARCH: RankedSearchClient<GalleryEntry, DoodadHit> = {
+  route: SEARCH_ROUTES.doodads,
+  itemKey: (entry) => entry.url,
+  hitKey: (hit) => hit.image,
+};
+
 const statusText = (
   status: RankedStatus,
   showWeak: boolean,
@@ -89,14 +99,20 @@ const GalleryChildren: React.FC<GalleryProps> = ({
   const { filter } = useContext(ItemFilterContext);
   const { modes } = useSearchModes();
   const showGrades = useJevGrades();
-  const { minLevel, showWeak, show, certaintyLabel } = useWeakMatches(filter);
   const {
     items: filteredItems,
     status,
     levels,
     weakCount,
-  } = useRankedItems(items, filter, rankedSearch, modes, minLevel);
-  useSearchAnalytics(filter, status, filteredItems.length);
+    showWeak,
+    showWeaker,
+    certaintyLabel,
+  } = useRankedSearch({
+    search: rankedSearch ? DOODAD_SEARCH : undefined,
+    items,
+    filter,
+    modes,
+  });
   const empty =
     rankedSearch &&
     filteredItems.length === 0 &&
@@ -123,7 +139,7 @@ const GalleryChildren: React.FC<GalleryProps> = ({
           noun="doodads"
           weakCount={weakCount}
           certaintyLabel={certaintyLabel}
-          onShowWeak={show}
+          onShowWeak={showWeaker}
         />
       )}
       <section
