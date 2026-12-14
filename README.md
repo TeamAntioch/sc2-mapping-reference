@@ -85,6 +85,7 @@ Other commands:
 | `pnpm build`              | Build the search index, then the production build |
 | `pnpm start`              | Serve the production build                        |
 | `pnpm lint`               | Run ESLint                                        |
+| `pnpm test`               | Run the tests (Vitest)                            |
 | `pnpm build-search-index` | Build only `.search/`                             |
 
 `pnpm-workspace.yaml` holds pnpm's settings for the repo (a flat `node_modules`,
