@@ -6,8 +6,6 @@
 // to use, so it needs the TypeSafe key as well. Jev's key is only TYPESAFE_API_KEY, never a key
 // file a finder's `login` saves on this machine.
 
-import path from "node:path";
-
 import {
   type Embedder,
   localEmbedder,
@@ -23,6 +21,8 @@ import {
 } from "@team-antioch/sc2-finder-kit/language-detector.js";
 import type { Translator } from "@team-antioch/sc2-finder-kit/translator.js";
 
+import { SEARCH_INDEX } from "@/lib/search-index/layout";
+
 export type FinderKit = {
   readonly embedder: Embedder;
   /** For a finder's options: the translator and detector, each only when it is set up. */
@@ -34,16 +34,11 @@ export type FinderKit = {
   readonly jevKey: string | undefined;
 };
 
-/** The .search/ folder scripts/build-search-index.mjs writes. */
-export const searchDir = (): string => path.join(process.cwd(), ".search");
-
 export async function openFinderKit(): Promise<FinderKit> {
   // The weights are in .search/models already; never fetch them on a request.
   const { env } = await import("@huggingface/transformers");
   env.allowRemoteModels = false;
-  const embedder = await localEmbedder({
-    cacheDir: path.join(searchDir(), "models"),
-  });
+  const embedder = await localEmbedder({ cacheDir: SEARCH_INDEX.models() });
   const jevKey = process.env.TYPESAFE_API_KEY?.trim() || undefined;
   const gatewayKey = process.env.VERCEL_API_GATEWAY_KEY?.trim();
   const translator = gatewayKey

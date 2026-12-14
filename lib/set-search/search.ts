@@ -6,8 +6,6 @@
 // Asks in another language are translated as the doodad search translates them. Kinds, when the
 // page's chips pick some, are a pinned `kind` tag: the Narrowing keeps only sets of those Kinds.
 
-import path from "node:path";
-
 import {
   readSetLooks,
   SET_KINDS,
@@ -22,12 +20,13 @@ import {
   setVectorCacheFile,
 } from "@team-antioch/sc2-set-finder";
 
-import { openFinderKit, searchDir } from "@/lib/ranked-search/finder-kit";
+import { openFinderKit } from "@/lib/ranked-search/finder-kit";
 import {
   JEV_TIMEOUT_MS,
   type RankedAnswer,
   rankedSearch,
 } from "@/lib/ranked-search/ranked-search";
+import { SEARCH_INDEX } from "@/lib/search-index/layout";
 
 import { SET_PICTURES_BASE } from "./sets";
 
@@ -43,14 +42,13 @@ export const SET_SEARCH = rankedSearch({
   label: "set-search",
   kinds: SET_KINDS,
   async open() {
-    const dir = searchDir();
     const { embedder, translation, jevKey } = await openFinderKit();
     const finder = await openSetFinder({
-      cards: setCards(readSetLooks(path.join(dir, "data", "set-looks.json")), {
+      cards: setCards(readSetLooks(SEARCH_INDEX.setLooks()), {
         base: SET_PICTURES_BASE,
       }),
       embedder,
-      cacheFile: setVectorCacheFile(embedder.model, dir),
+      cacheFile: setVectorCacheFile(embedder.model, SEARCH_INDEX.dir()),
       ...translation,
     });
     const ranker = jevKey

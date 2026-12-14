@@ -8,8 +8,6 @@
 // first for Latin-script Asks that aren't made of the catalog's own words. English Asks make no call.
 // A failed or slow translation leaves the Ask as typed, so it can never stop a search.
 
-import path from "node:path";
-
 import { readStockDoodadSources } from "@team-antioch/sc2-asset-catalog/catalog/doodad-search.js";
 import {
   openFinder,
@@ -17,12 +15,13 @@ import {
 } from "@team-antioch/sc2-doodad-finder/finder.js";
 import { jevRanker } from "@team-antioch/sc2-doodad-finder/jev-ranker.js";
 
-import { openFinderKit, searchDir } from "@/lib/ranked-search/finder-kit";
+import { openFinderKit } from "@/lib/ranked-search/finder-kit";
 import {
   JEV_TIMEOUT_MS,
   type RankedAnswer,
   rankedSearch,
 } from "@/lib/ranked-search/ranked-search";
+import { SEARCH_INDEX } from "@/lib/search-index/layout";
 
 export type DoodadHit = {
   readonly id: string;
@@ -36,13 +35,12 @@ export type DoodadSearchAnswer = RankedAnswer<DoodadHit>;
 export const DOODAD_SEARCH = rankedSearch({
   label: "doodad-search",
   async open() {
-    const dir = searchDir();
-    const dataDir = path.join(dir, "data");
+    const dir = SEARCH_INDEX.dir();
     const sourcesOptions = {
       cacheDir: dir,
-      extractedDir: path.join(dir, "extracted"),
-      descriptionsFile: path.join(dataDir, "doodad-descriptions.json"),
-      usesDir: path.join(dataDir, "doodad-uses"),
+      extractedDir: SEARCH_INDEX.extracted(),
+      descriptionsFile: SEARCH_INDEX.doodadDescriptions(),
+      usesDir: SEARCH_INDEX.doodadUses(),
     };
     const { embedder, translation, jevKey } = await openFinderKit();
     const finder = await openFinder({

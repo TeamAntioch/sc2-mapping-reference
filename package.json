@@ -2,6 +2,7 @@
   "name": "sc2-mapping-reference",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.18.0",
   "scripts": {
     "dev": "next dev",

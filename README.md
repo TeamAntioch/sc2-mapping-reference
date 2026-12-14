@@ -176,7 +176,8 @@ node scripts/import-effects.mjs --out public/hots-effects --clips-only --merge \
 media and its entry in `media.json` are the first tour's, put back from git (`7ba0566d`).
 
 **Search index.** `pnpm build-search-index` (run by `pnpm build`) runs
-`scripts/build-search-index.mjs`, which writes `.search/` (git-ignored):
+`scripts/build-search-index.mjs`, which writes `.search/` (git-ignored), laid out as
+`lib/search-index/layout.ts` says:
 
 1. copies the shipped doodad descriptions, "Doodad Uses", set looks and effect looks out of
    [`@team-antioch/sc2-asset-catalog`](https://github.com/TeamAntioch/sc2-asset-catalog),

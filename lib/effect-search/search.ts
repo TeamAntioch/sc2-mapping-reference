@@ -11,8 +11,6 @@
 // effect-looks.json) and Heroes of the Storm's (@team-antioch/sc2-hots-effects), each with its own
 // vectors in .search/ and its own media folder.
 
-import path from "node:path";
-
 import {
   EFFECT_KINDS,
   type EffectKind,
@@ -29,12 +27,13 @@ import {
 } from "@team-antioch/sc2-effect-finder";
 import { jevRanker } from "@team-antioch/sc2-finder-kit/jev-ranker.js";
 
-import { openFinderKit, searchDir } from "@/lib/ranked-search/finder-kit";
+import { openFinderKit } from "@/lib/ranked-search/finder-kit";
 import {
   JEV_TIMEOUT_MS,
   type RankedAnswer,
   rankedSearch,
 } from "@/lib/ranked-search/ranked-search";
+import { SEARCH_INDEX } from "@/lib/search-index/layout";
 
 import { EFFECT_MEDIA_BASE, HOTS_EFFECT_MEDIA_BASE } from "./effects";
 
@@ -87,26 +86,16 @@ const effectSearch = (config: EffectSearchConfig) =>
     }),
   });
 
-// Each path is written out from process.cwd(), with no part passed in: the build's file tracing
-// reads a path with an unknown start, such as path.join(dir, "hots-effects"), as any path with
-// hots-effects in it, and ships all of public/hots-effects with the function.
-
 export const SC2_EFFECT_SEARCH = effectSearch({
   label: "effect-search",
-  readLooks: () =>
-    readEffectLooks(
-      path.join(process.cwd(), ".search", "data", "effect-looks.json"),
-    ),
+  readLooks: () => readEffectLooks(SEARCH_INDEX.effectLooks()),
   base: EFFECT_MEDIA_BASE,
-  vectorsDir: searchDir,
+  vectorsDir: SEARCH_INDEX.dir,
 });
 
 export const HOTS_EFFECT_SEARCH = effectSearch({
   label: "hots-effect-search",
-  readLooks: () =>
-    readHotsEffectLooks(
-      path.join(process.cwd(), ".search", "data", "hots-effect-looks.json"),
-    ),
+  readLooks: () => readHotsEffectLooks(SEARCH_INDEX.hotsEffectLooks()),
   base: HOTS_EFFECT_MEDIA_BASE,
-  vectorsDir: () => path.join(process.cwd(), ".search", "hots-effects"),
+  vectorsDir: SEARCH_INDEX.hotsEffectVectors,
 });
