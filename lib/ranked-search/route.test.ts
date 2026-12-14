@@ -82,12 +82,13 @@ describe("searchRoute", () => {
     expect(search.search).not.toHaveBeenCalled();
   });
 
-  it("rate-limits by the caller's address, saying when to try again", async () => {
+  it("rate-limits by the address the proxy added, saying when to try again", async () => {
     const search = fakeSearch();
     const { limits, ips } = fakeLimits({ ok: false, retryAfter: 12 });
 
+    // The first hop is whatever the caller claimed; the last is the one the proxy saw.
     const response = await searchRoute(search, { limits })(
-      get("?q=crate", { "x-forwarded-for": "203.0.113.9, 10.0.0.1" }),
+      get("?q=crate", { "x-forwarded-for": "10.9.9.9, 203.0.113.9" }),
     );
 
     expect(response.status).toBe(429);

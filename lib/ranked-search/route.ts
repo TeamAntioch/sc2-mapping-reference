@@ -11,10 +11,14 @@ import { type NextRequest, NextResponse } from "next/server";
 import { kindsParam, type RankedSearch } from "@/lib/ranked-search/ranked-search";
 import { type Limits, openLimits } from "@/lib/search-limits";
 
-/** The caller's address as Vercel's proxy gives it. */
+/**
+ * The caller's address as the proxy in front gives it: Vercel's x-real-ip, else the last hop of
+ * x-forwarded-for, the one the proxy added. The first hop is whatever the caller sent, so keying on
+ * it would let a caller pick a fresh rate-limit bucket for every Ask.
+ */
 const clientIp = (request: NextRequest): string =>
-  request.headers.get("x-real-ip") ??
-  request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+  request.headers.get("x-real-ip")?.trim() ||
+  request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
   "unknown";
 
 const NO_STORE = { "cache-control": "no-store" };
