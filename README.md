@@ -56,7 +56,8 @@ Live site: see the repository's "About" link. Source:
 
 ## Running it locally
 
-You need **Node.js 22.18 or newer** and **pnpm 12.18.0** (the repo pins it in
+You need **Node.js 22.18+, 24 or 26+** (the even-numbered releases; Vitest
+skips 23 and 25) and **pnpm 12.18.0** (the repo pins it in
 `packageManager`; with [Corepack](https://nodejs.org/api/corepack.html) enabled,
 `pnpm` picks the right version itself).
 

@@ -6,7 +6,7 @@ bigger, open an issue first so we can agree on the approach.
 ## Setup
 
 Follow [Running it locally](README.md#running-it-locally). You need Node.js
-22.18+ and pnpm 12.18.0. Use pnpm only: `pnpm-lock.yaml` is the lockfile that
+22.18+, 24 or 26+ and pnpm 12.18.0. Use pnpm only: `pnpm-lock.yaml` is the lockfile that
 counts.
 
 ## Making a change
