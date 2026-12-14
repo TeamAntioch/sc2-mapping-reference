@@ -1,7 +1,7 @@
 "use client";
 
 import terrain from "@/app/(gallery)/terrain/terrain-list";
-import { GalleryPage } from "@/app/components/gallery-page";
+import { PlainGallery } from "@/app/components/plain-gallery";
 
 const HINT = (
   <>
@@ -11,7 +11,7 @@ const HINT = (
 );
 
 const TerrainGallery: React.FC = () => {
-  return <GalleryPage items={terrain} slug="terrain" hint={HINT} />;
+  return <PlainGallery items={terrain} slug="terrain" hint={HINT} />;
 };
 
 export default TerrainGallery;

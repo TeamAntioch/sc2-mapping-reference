@@ -1,15 +1,10 @@
-// GET /api/effect-search?q=<ask>: StarCraft II's effect models for a plain-words ask, best first
-// (lib/effect-search, lib/effect-search/route.ts).
+// GET /api/effect-search?q=<ask>: StarCraft II's effect models for a plain-words Ask, best first
+// (lib/effect-search). &kind=burst,beam keeps only effects of those Kinds.
+// The route itself, with its rate limit, warm-up and errors, is lib/ranked-search/route.ts.
 
-import {
-  effectSearch,
-  SC2_EFFECT_SEARCH,
-} from "@/lib/effect-search/search";
-import { effectSearchRoute } from "@/lib/effect-search/route";
+import { searchRoute } from "@/lib/ranked-search/route";
+import { SC2_EFFECT_SEARCH } from "@/lib/effect-search/search";
 
 export const dynamic = "force-dynamic";
 
-export const GET = effectSearchRoute(
-  effectSearch(SC2_EFFECT_SEARCH),
-  SC2_EFFECT_SEARCH.label,
-);
+export const GET = searchRoute(SC2_EFFECT_SEARCH);

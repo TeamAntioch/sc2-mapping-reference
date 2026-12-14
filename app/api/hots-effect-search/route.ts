@@ -1,16 +1,10 @@
-// GET /api/hots-effect-search?q=<ask>: Heroes of the Storm's effect models for a plain-words ask,
-// best first, as /api/effect-search answers for StarCraft II's (lib/effect-search,
-// lib/effect-search/route.ts).
+// GET /api/hots-effect-search?q=<ask>: Heroes of the Storm's effect models for a plain-words Ask,
+// best first, as /api/effect-search answers for StarCraft II's (lib/effect-search).
+// The route itself, with its rate limit, warm-up and errors, is lib/ranked-search/route.ts.
 
-import {
-  effectSearch,
-  HOTS_EFFECT_SEARCH,
-} from "@/lib/effect-search/search";
-import { effectSearchRoute } from "@/lib/effect-search/route";
+import { searchRoute } from "@/lib/ranked-search/route";
+import { HOTS_EFFECT_SEARCH } from "@/lib/effect-search/search";
 
 export const dynamic = "force-dynamic";
 
-export const GET = effectSearchRoute(
-  effectSearch(HOTS_EFFECT_SEARCH),
-  HOTS_EFFECT_SEARCH.label,
-);
+export const GET = searchRoute(HOTS_EFFECT_SEARCH);

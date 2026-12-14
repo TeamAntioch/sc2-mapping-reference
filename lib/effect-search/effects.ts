@@ -3,6 +3,9 @@
 // looks (@team-antioch/sc2-asset-catalog), in public/effects, and Heroes of the Storm's from
 // @team-antioch/sc2-hots-effects, in public/hots-effects. The pages read them when they are built;
 // the searches read their copies in .search/.
+//
+// scripts/build-search-index.mjs imports this file as it is (Node strips its types), so it imports
+// only packages, never through the @/ alias, which plain Node can't resolve.
 
 import { readHotsEffectLooks } from "@team-antioch/sc2-hots-effects";
 import {

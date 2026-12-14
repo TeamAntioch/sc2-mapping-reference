@@ -8,19 +8,16 @@ import {
   useSearchModes,
 } from "@/lib/use-search-modes";
 
-const DOODAD_HELP =
-  "Exact matches are doodads whose name contains what you typed. Semantic matches are doodads whose description fits what you meant, even when the name doesn't contain your words. Exact matches are listed first.";
-
 /**
  * The exact and semantic checkboxes, then an Advanced section holding the semantic certainty
  * slider and any other controls passed as children.
  */
 export const SearchModeToggles: React.FC<
   React.PropsWithChildren<{
-    /** What exact and semantic matches are, for the "?" tooltip (the doodads' by default). */
-    help?: string;
+    /** What exact and semantic matches are, for the "?" tooltip. */
+    help: string;
   }>
-> = ({ help = DOODAD_HELP, children }) => {
+> = ({ help, children }) => {
   const { modes, setMode } = useSearchModes();
   const box = (mode: "exact" | "semantic", label: string) => (
     <label className="flex cursor-pointer items-center gap-2 text-sky-200/80">

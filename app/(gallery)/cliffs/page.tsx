@@ -2,10 +2,10 @@
 
 import cliffs from "@/app/(gallery)/cliffs/cliff-list";
 import { ALL_DOODADS_HINT } from "@/app/components/all-doodads-hint";
-import { GalleryPage } from "@/app/components/gallery-page";
+import { PlainGallery } from "@/app/components/plain-gallery";
 
 const CliffGallery: React.FC = () => {
-  return <GalleryPage items={cliffs} slug="cliffs" hint={ALL_DOODADS_HINT} />;
+  return <PlainGallery items={cliffs} slug="cliffs" hint={ALL_DOODADS_HINT} />;
 };
 
 export default CliffGallery;

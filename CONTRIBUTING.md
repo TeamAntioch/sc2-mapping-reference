@@ -6,15 +6,16 @@ bigger, open an issue first so we can agree on the approach.
 ## Setup
 
 Follow [Running it locally](README.md#running-it-locally). You need Node.js
-22.18+ and pnpm 12.18.0. Use pnpm only: `pnpm-lock.yaml` is the lockfile that
+22.18+, 24 or 26+ and pnpm 12.18.0. Use pnpm only: `pnpm-lock.yaml` is the lockfile that
 counts.
 
 ## Making a change
 
 1. Fork the repo and branch from `main`.
 2. Make your change, keeping it focused: one idea per pull request.
-3. Run `pnpm lint` and `pnpm exec tsc --noEmit`. Run `pnpm build` too if you
-   touched the search, `next.config.mjs` or `scripts/`.
+3. Run `pnpm lint`, `pnpm exec tsc --noEmit` and `pnpm test`. Run
+   `pnpm build` too if you touched the search, `next.config.mjs` or
+   `scripts/`.
 4. Open the app in a browser and try your change, including at phone width and
    with the keyboard if you touched the UI.
 5. Open a pull request against `main`. Say what changed and why, and add a

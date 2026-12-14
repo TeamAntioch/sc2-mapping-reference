@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
 
-import { EFFECT_KINDS } from "@team-antioch/sc2-asset-catalog/catalog/effect-looks.js";
-
 import { EffectGallery } from "@/app/(gallery)/effects/effect-gallery";
-import type { EffectSummary } from "@/app/(gallery)/effects/effect-words";
-import {
-  effectMediaPath,
-  publishedEffects,
-} from "@/lib/effect-search/effects";
+import { effectGalleryProps } from "@/app/(gallery)/effects/effect-summaries";
+import { publishedEffects } from "@/lib/effect-search/effects";
 
 export const metadata: Metadata = {
   title: "Effects · StarCraft 2 Mapping Reference",
@@ -16,30 +11,7 @@ export const metadata: Metadata = {
 };
 
 const EffectsPage: React.FC = () => {
-  const effects = publishedEffects().map(
-    (effect): EffectSummary => ({
-      file: effect.file,
-      media: effectMediaPath(effect.file),
-      name: effect.name,
-      folder: effect.folder,
-      kind: effect.kind,
-      look: effect.look,
-      colors: effect.colors,
-      ...(effect.size ? { size: effect.size } : {}),
-      moving: effect.moving,
-      afterDestroy: effect.afterDestroy,
-      facets: effect.facets,
-      suits: effect.suits,
-      confidence: effect.confidence,
-      problems: effect.problems,
-      thumbnail: effect.picture.thumbnail,
-    }),
-  );
-  // The chips: each kind the effects have, in the catalog's order.
-  const kinds = EFFECT_KINDS.map((kind) => ({
-    kind,
-    count: effects.filter((effect) => effect.kind === kind).length,
-  })).filter(({ count }) => count > 0);
+  const { effects, kinds } = effectGalleryProps(publishedEffects(), { folders: true });
   return <EffectGallery effects={effects} kinds={kinds} />;
 };
 
