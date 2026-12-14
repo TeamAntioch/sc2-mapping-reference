@@ -1,13 +1,15 @@
-// The GET handler of an effect search's route (app/api/effect-search, app/api/hots-effect-search):
-// ?q=<ask> answers an ask, best first; &kind=burst,beam keeps only effects of those kinds; ?warm
-// loads the search on this instance without asking anything. As the other searches do, every ask
-// counts against its IP's rate limit, and Jev is called only within today's budget: the searches
-// share both (lib/search-limits).
+// The GET handler of every Ranked Search's route (app/api/*-search): ?q=<ask> answers an Ask, best
+// first; &kind=burst,beam keeps it to those Kinds, on a search that has them; ?warm loads the
+// search on this instance without asking anything, so the first real Ask doesn't pay for the cold
+// start. Warming is free after the first call, so it isn't rate limited.
+//
+// Every Ask counts against its IP's rate limit, and Jev is called only within the Daily Budget:
+// the searches share both (lib/search-limits).
 
 import { type NextRequest, NextResponse } from "next/server";
 
-import { openLimits } from "@/lib/search-limits";
-import { type EffectSearch, kindsParam } from "@/lib/effect-search/search";
+import { kindsParam, type RankedSearch } from "@/lib/ranked-search/ranked-search";
+import { type Limits, openLimits } from "@/lib/search-limits";
 
 /** The caller's address as Vercel's proxy gives it. */
 const clientIp = (request: NextRequest): string =>
@@ -15,23 +17,23 @@ const clientIp = (request: NextRequest): string =>
   request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
   "unknown";
 
-export function effectSearchRoute(
-  { warm, search }: EffectSearch,
-  /** Its name in the logs, such as `effect-search`. */
-  label: string,
+const NO_STORE = { "cache-control": "no-store" };
+
+export function searchRoute<Hit, Kind extends string>(
+  search: RankedSearch<Hit, Kind>,
+  { limits = openLimits() }: { readonly limits?: Limits } = {},
 ) {
-  const limits = openLimits();
-  const tag = `[${label}]`;
+  const tag = `[${search.label}]`;
 
   return async function GET(request: NextRequest) {
     const params = request.nextUrl.searchParams;
     if (params.has("warm")) {
       const started = performance.now();
       try {
-        await warm();
+        await search.warm();
         return NextResponse.json(
           { warm: true, ms: Math.round(performance.now() - started) },
-          { headers: { "cache-control": "no-store" } },
+          { headers: NO_STORE },
         );
       } catch (error) {
         console.error(`${tag} warm-up failed:`, error);
@@ -56,8 +58,12 @@ export function effectSearchRoute(
 
     try {
       return NextResponse.json(
-        await search(ask, kindsParam(params.get("kind")), limits.budget),
-        { headers: { "cache-control": "no-store" } },
+        await search.search(
+          ask,
+          kindsParam(search.kinds, params.get("kind")),
+          limits.budget,
+        ),
+        { headers: NO_STORE },
       );
     } catch (error) {
       console.error(`${tag} search failed:`, error);
