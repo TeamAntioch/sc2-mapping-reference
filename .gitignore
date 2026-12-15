@@ -36,3 +36,6 @@ yarn-error.log*
 next-env.d.ts
 /.search/
 .env*
+
+# a local copy of the media Blob store (docs/media-cdn.md), served before it
+/public/media/

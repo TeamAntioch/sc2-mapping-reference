@@ -11,7 +11,8 @@
     "lint": "eslint app lib",
     "test": "vitest run",
     "build-search-index": "node scripts/build-search-index.mjs",
-    "make-medium-thumbnails": "node scripts/make-medium-thumbnails.mjs"
+    "make-medium-thumbnails": "node scripts/make-medium-thumbnails.mjs",
+    "upload-media": "node --env-file-if-exists=.env.local scripts/upload-media.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "4.3.2",
@@ -39,6 +40,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vercel/blob": "2.9.0",
     "eslint": "^10",
     "eslint-config-next": "16.4.6",
     "jsdom": "^31.3.0",
