@@ -50,7 +50,7 @@ export type EffectSummary = {
   readonly thumbnail: string;
 };
 
-/** public/effects/media.json: each effect's key frames' labels in its strip's order, and whether it has a clip. */
+/** The effects media folder's media.json: each effect's key frames' labels in its strip's order, and whether it has a clip. */
 export type EffectMedia = Readonly<
   Record<string, { readonly frames: readonly string[]; readonly clip: boolean }>
 >;

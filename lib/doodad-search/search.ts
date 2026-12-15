@@ -26,7 +26,7 @@ import { SEARCH_INDEX } from "@/lib/search-index/layout";
 export type DoodadHit = {
   readonly id: string;
   readonly name: string;
-  /** The gallery picture's file name in public/doodads, when the gallery has one. */
+  /** The gallery picture's file name in the media's doodads folder, when the gallery has one. */
   readonly image?: string;
 };
 

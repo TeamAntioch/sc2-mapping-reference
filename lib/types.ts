@@ -14,15 +14,15 @@ export type GalleryEntry = {
 export type MapEntry = {
   name: string;
   author?: string;
-  /** The picture's file in public/maps. */
+  /** The picture's file in the media's maps folder. */
   url: string;
-  /** The map's file in public/maps. */
+  /** The map's file in the media's maps folder. */
   file: string;
   bytes: number;
   width: number;
   height: number;
   description?: string;
-  /** A mod in public/maps that the map needs to open. */
+  /** A mod in the media's maps folder that the map needs to open. */
   mod?: string;
   modBytes?: number;
 };

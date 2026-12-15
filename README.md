@@ -103,12 +103,25 @@ Jev ranking or limits.
 | `TYPESAFE_API_KEY`                            | Lets the search call Jev, the model that grades how well each candidate doodad fits an ask (about $0.0013 an ask). Without it, results come in the narrowing's order. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN`        | An [Upstash Redis](https://upstash.com/) REST endpoint, where the limits below are kept. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. Without Redis there is no rate limit and Jev isn't called. |
 | `DOODAD_SEARCH_RATE_LIMIT`                    | Asks a minute one IP may make, of the doodad and set searches together. Default `20`.                                                     |
+| `MEDIA_ORIGIN`                                | The media Blob store's public URL, where `/media/...` is rewritten to. Without it, `/media` is only served from a local copy in `public/media/`. |
+| `BLOB_READ_WRITE_TOKEN`                       | The media store's token, for `pnpm upload-media` only. Set on the project when the store was connected; `vercel env pull` gets it. |
 | `DOODAD_SEARCH_DAILY_BUDGET`                  | US dollars Jev may spend per UTC day, on both searches together. Default `1`. Once spent, results come in the narrowing's order until midnight UTC. |
 
 Jev is only called when both `TYPESAFE_API_KEY` and Redis are set. Changing a
 limit takes a restart or redeploy.
 
 ## How the data is built
+
+**Media.** The pictures, clips, maps and mods below are served from a public
+Vercel Blob store (`sc2-mapping-reference-media`), at `/media/<folder>/...` on
+this site through a fallback rewrite in `next.config.mjs`
+([docs/media-cdn.md](docs/media-cdn.md)). They are still checked in under
+`public/<folder>` too, for now. After adding or changing any, run
+`pnpm upload-media` (it needs `BLOB_READ_WRITE_TOKEN`: `vercel env pull`) and
+commit `media/manifest.json`, the list of what the store holds, which the build
+checks against. `pnpm upload-media --dry-run` says what it would send, and
+`--verify` checks the store against the manifest. A copy in `public/media/`
+(git-ignored) is served locally before the store.
 
 **Galleries.** Each gallery is a folder of pictures in `public/` (`cliffs`,
 `doodads`, `tilesets`, `terrain`), a thumbnail (`*_tn.jpg`) beside each full-size
@@ -183,13 +196,13 @@ media and its entry in `media.json` are the first tour's, put back from git (`7b
    [`@team-antioch/sc2-asset-catalog`](https://github.com/TeamAntioch/sc2-asset-catalog),
    and the HotS effect looks out of `@team-antioch/sc2-hots-effects`;
 2. extracts the catalog's fields (names, packages, categories, tilesets) from
-   SC2Mapster's SC2GameData, listing the gallery from this checkout's
-   `public/doodads` so the catalog matches the pictures being deployed;
+   SC2Mapster's SC2GameData, listing the gallery from the doodads in
+   `media/manifest.json` so the catalog matches the pictures being served;
 3. downloads the gte-small embeddings model;
 4. embeds every doodad, set and effect card (StarCraft II's and HotS's), so a
-   request only has to embed its own ask. It stops if a set has no folder in
-   `public/sets`, or an effect no picture in `public/effects` or
-   `public/hots-effects`.
+   request only has to embed its own ask. It stops if the manifest has no
+   pictures for a set in `sets/`, or no picture for an effect in `effects/` or
+   `hots-effects/`.
 
 At run time `GET /api/doodad-search?q=<ask>` reads only `.search/`. It narrows
 candidates by keyword and embeddings

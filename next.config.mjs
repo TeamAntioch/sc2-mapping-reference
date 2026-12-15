@@ -43,6 +43,17 @@ const nextConfig = {
       ...MODEL_FILES,
     ],
   },
+  // The media (pictures, clips, maps) is in the Blob store at MEDIA_ORIGIN, served at /media on
+  // this site (docs/media-cdn.md). A fallback rewrite only applies when no file in public/
+  // matches, so a local copy in public/media/ (git-ignored) is served first.
+  async rewrites() {
+    const origin = process.env.MEDIA_ORIGIN;
+    return {
+      fallback: origin
+        ? [{ source: "/media/:path*", destination: `${origin}/:path*` }]
+        : [],
+    };
+  },
 };
 
 export default nextConfig;
