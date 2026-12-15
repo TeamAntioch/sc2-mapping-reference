@@ -13,13 +13,14 @@ import { TileSizeSlider } from "@/app/components/tile-size-slider";
 import { useFilteredItems } from "@/app/components/use-filtered-items";
 import { useSearchEvents } from "@/app/components/use-search-events";
 import { getEntryKey } from "@/lib/get-entry-key";
+import { type MediaFolder } from "@/lib/media";
 import { GalleryEntry } from "@/lib/types";
 import { TILE_SIZE_STEPS, useTileSize } from "@/lib/use-tile-size";
 
 type PlainGalleryProps = {
   items: GalleryEntry[];
-  /** The folder the gallery's pictures are in, under public/. */
-  slug: string;
+  /** The media folder the gallery's pictures are in. */
+  slug: MediaFolder;
   /** The toolbar's hint, in place of the one on commas. */
   hint?: React.ReactNode;
 };

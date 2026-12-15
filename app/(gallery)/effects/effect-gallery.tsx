@@ -12,6 +12,7 @@ import {
 } from "@/app/(gallery)/effects/effect-words";
 import { SearchedGallery } from "@/app/components/searched-gallery";
 import type { EffectHit } from "@/lib/effect-search/search";
+import { mediaFolderUrl } from "@/lib/media";
 import { SEARCH_ROUTES, type SearchRoute } from "@/lib/ranked-search/client";
 import type { RankedSearchClient } from "@/lib/ranked-search/use-ranked-search";
 
@@ -134,7 +135,7 @@ export const EffectGallery: React.FC<{
   effects,
   kinds,
   search = "sc2",
-  mediaBase = "/effects",
+  mediaBase = mediaFolderUrl("effects"),
   hint = HINT,
 }) => {
   const [opened, setOpened] = useState<string>("");

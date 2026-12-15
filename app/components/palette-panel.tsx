@@ -7,6 +7,7 @@ import { track } from "@/lib/analytics";
 import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getEntryKey } from "@/lib/get-entry-key";
 import { getThumbnailUrl } from "@/lib/get-thumbnail-url";
+import { mediaUrl } from "@/lib/media";
 import { GalleryEntry } from "@/lib/types";
 import { useDoodadPalette, usePalettePanel } from "@/lib/use-doodad-palette";
 import { useMemo } from "react";
@@ -88,8 +89,8 @@ export const PalettePanel: React.FC = () => {
               {items.map((doodad) => (
                 <Item
                   key={getEntryKey(doodad)}
-                  original={`/doodads/${doodad.url}`}
-                  thumbnail={`/doodads/${getThumbnailUrl(doodad.url)}`}
+                  original={mediaUrl("doodads", doodad.url)}
+                  thumbnail={mediaUrl("doodads", getThumbnailUrl(doodad.url))}
                   width={doodad.width}
                   height={doodad.height}
                 >
@@ -97,7 +98,7 @@ export const PalettePanel: React.FC = () => {
                     <HudTile
                       ref={ref}
                       onClick={open}
-                      src={`/doodads/${getThumbnailUrl(doodad.url)}`}
+                      src={mediaUrl("doodads", getThumbnailUrl(doodad.url))}
                       name={doodad.name}
                       badge={
                         <PaletteToggle

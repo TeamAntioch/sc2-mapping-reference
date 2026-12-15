@@ -18,6 +18,7 @@ import { track } from "@/lib/analytics";
 import { CAPTION_ELEMENTS, captionText } from "@/lib/caption";
 import { fitPlaceholder } from "@/lib/fit-placeholder";
 import { getMediumUrl, getThumbnailUrl } from "@/lib/get-thumbnail-url";
+import { mediaUrl } from "@/lib/media";
 import type { MapEntry } from "@/lib/types";
 import {
   CARD_DETAIL_MIN_WIDTH,
@@ -52,7 +53,7 @@ const DownloadLink: React.FC<{
   event: "Download map" | "Download mod";
 }> = ({ file, bytes, text, label, event }) => (
   <a
-    href={`/maps/${encodeURIComponent(file)}`}
+    href={mediaUrl("maps", encodeURIComponent(file))}
     download={file}
     onClick={() => track(event, file)}
     aria-label={label}
@@ -90,7 +91,10 @@ const MapTiles: React.FC = () => {
   const { minWidth } = TILE_SIZE_STEPS[step];
   const compact = minWidth < CARD_DETAIL_MIN_WIDTH;
   const tileUrl = (url: string) =>
-    `/maps/${minWidth > THUMBNAIL_MAX_WIDTH ? getMediumUrl(url) : getThumbnailUrl(url)}`;
+    mediaUrl(
+      "maps",
+      minWidth > THUMBNAIL_MAX_WIDTH ? getMediumUrl(url) : getThumbnailUrl(url),
+    );
   return (
     <section
       className="grid gap-2 px-2"
@@ -102,7 +106,7 @@ const MapTiles: React.FC = () => {
         {shown.map(({ map }) => (
           <Item
             key={map.file}
-            original={`/maps/${map.url}`}
+            original={mediaUrl("maps", map.url)}
             thumbnail={tileUrl(map.url)}
             width={map.width}
             height={map.height}

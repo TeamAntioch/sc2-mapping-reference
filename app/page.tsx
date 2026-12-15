@@ -5,6 +5,7 @@ import terrain from "@/app/(gallery)/terrain/terrain-list";
 import tilesets from "@/app/(gallery)/tilesets/tileset-list";
 import { GalleryLink } from "@/app/components/gallery-link";
 import { getMediumUrl } from "@/lib/get-thumbnail-url";
+import { mediaUrl } from "@/lib/media";
 import {
   publishedEffects,
   publishedHotsEffects,
@@ -25,15 +26,15 @@ const sections: {
   count: number;
 }[] = [
   {
-    imageUrl: `/cliffs/${cliffs[0].url}`,
-    mediumUrl: `/cliffs/${getMediumUrl(cliffs[0].url)}`,
+    imageUrl: mediaUrl("cliffs", cliffs[0].url),
+    mediumUrl: mediaUrl("cliffs", getMediumUrl(cliffs[0].url)),
     name: "Cliffs",
     count: cliffs.length,
     url: "/cliffs",
   },
   {
-    imageUrl: `/doodads/${doodads[0].url}`,
-    mediumUrl: `/doodads/${getMediumUrl(doodads[0].url)}`,
+    imageUrl: mediaUrl("doodads", doodads[0].url),
+    mediumUrl: mediaUrl("doodads", getMediumUrl(doodads[0].url)),
     name: "Doodads",
     count: doodads.length,
     url: "/doodads",
@@ -51,22 +52,22 @@ const sections: {
     url: "/hots-effects",
   },
   {
-    imageUrl: `/tilesets/${tilesets[0].url}`,
-    mediumUrl: `/tilesets/${getMediumUrl(tilesets[0].url)}`,
+    imageUrl: mediaUrl("tilesets", tilesets[0].url),
+    mediumUrl: mediaUrl("tilesets", getMediumUrl(tilesets[0].url)),
     name: "Tilesets",
     count: tilesets.length,
     url: "/tilesets",
   },
   {
-    imageUrl: `/terrain/${terrain[0].url}`,
-    mediumUrl: `/terrain/${getMediumUrl(terrain[0].url)}`,
+    imageUrl: mediaUrl("terrain", terrain[0].url),
+    mediumUrl: mediaUrl("terrain", getMediumUrl(terrain[0].url)),
     name: "Terrain",
     count: terrain.length,
     url: "/terrain",
   },
   {
-    imageUrl: `/maps/${maps[0].url}`,
-    mediumUrl: `/maps/${getMediumUrl(maps[0].url)}`,
+    imageUrl: mediaUrl("maps", maps[0].url),
+    mediumUrl: mediaUrl("maps", getMediumUrl(maps[0].url)),
     name: "Maps",
     count: maps.length,
     url: "/maps",

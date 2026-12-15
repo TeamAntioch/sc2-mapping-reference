@@ -1,5 +1,5 @@
 // The cinematic sets as the site shows them: the catalog's looks (@team-antioch/sc2-asset-catalog),
-// made into the Set Finder's cards with their pictures served from this site's own public/sets,
+// made into the Set Finder's cards with their pictures served from this site's own /media/sets,
 // not GitHub. The pages read them when they are built; the search reads its copy in .search/.
 
 import type { SetLook } from "@team-antioch/sc2-asset-catalog/catalog/set-looks.js";
@@ -10,8 +10,10 @@ import {
   setCards,
 } from "@team-antioch/sc2-set-finder";
 
-/** Where this site serves the sets' pictures: public/sets, laid out a folder a set id. */
-export const SET_PICTURES_BASE = "/sets";
+import { mediaFolderUrl } from "@/lib/media";
+
+/** Where this site serves the sets' pictures, laid out a folder a set id. */
+export const SET_PICTURES_BASE = mediaFolderUrl("sets");
 
 let cards: SetCard[] | undefined;
 const publishedCards = (): SetCard[] =>

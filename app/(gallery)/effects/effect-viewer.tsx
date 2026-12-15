@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { mediaFolderUrl } from "@/lib/media";
+
 import {
   AFTER_DESTROY_WORDS,
   type EffectMedia,
@@ -9,7 +11,7 @@ import {
   MOVING_WORDS,
 } from "@/app/(gallery)/effects/effect-words";
 
-/** Each media folder's media.json (public/effects, public/hots-effects), fetched once, the first time one of its effects is opened. */
+/** Each media folder's media.json (/media/effects, /media/hots-effects), fetched once, the first time one of its effects is opened. */
 const mediaLoads = new Map<string, Promise<EffectMedia>>();
 const loadMedia = (base: string): Promise<EffectMedia> => {
   let load = mediaLoads.get(base);
@@ -71,7 +73,7 @@ export const EffectViewer: React.FC<{
   onClose: () => void;
   /** Where the effects' media is served: /effects, or /hots-effects for Heroes of the Storm's. */
   mediaBase?: string;
-}> = ({ effect, onClose, mediaBase = "/effects" }) => {
+}> = ({ effect, onClose, mediaBase = mediaFolderUrl("effects") }) => {
   const dialog = useRef<HTMLDialogElement>(null);
   const [media, setMedia] = useState<EffectMedia | undefined>();
   const [mediaError, setMediaError] = useState<string | undefined>();

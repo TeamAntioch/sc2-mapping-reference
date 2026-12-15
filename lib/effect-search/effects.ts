@@ -1,7 +1,7 @@
 // The effect models as the site shows them, made into the Effect Finder's cards with their pictures
-// served from this site's own public folders, not GitHub: StarCraft II's from the catalog's effect
-// looks (@team-antioch/sc2-asset-catalog), in public/effects, and Heroes of the Storm's from
-// @team-antioch/sc2-hots-effects, in public/hots-effects. The pages read them when they are built;
+// served from this site's own /media, not GitHub: StarCraft II's from the catalog's effect looks
+// (@team-antioch/sc2-asset-catalog), in /media/effects, and Heroes of the Storm's from
+// @team-antioch/sc2-hots-effects, in /media/hots-effects. The pages read them when they are built;
 // the searches read their copies in .search/.
 //
 // scripts/build-search-index.mjs imports this file as it is (Node strips its types), so it imports
@@ -15,10 +15,11 @@ import {
   effectCards,
 } from "@team-antioch/sc2-effect-finder";
 
-/** Where this site serves the effects' media: public/effects, at each model's path under Assets/Effects. */
-export const EFFECT_MEDIA_BASE = "/effects";
-/** Where it serves the Heroes of the Storm effects' media, laid out the same way: public/hots-effects. */
-export const HOTS_EFFECT_MEDIA_BASE = "/hots-effects";
+/** Where this site serves the effects' media (mediaFolderUrl("effects") in lib/media.ts, written out
+ * because this file can't import it), at each model's path under Assets/Effects. */
+export const EFFECT_MEDIA_BASE = "/media/effects";
+/** Where it serves the Heroes of the Storm effects' media, laid out the same way. */
+export const HOTS_EFFECT_MEDIA_BASE = "/media/hots-effects";
 
 let cards: EffectCard[] | undefined;
 const publishedCards = (): EffectCard[] =>
