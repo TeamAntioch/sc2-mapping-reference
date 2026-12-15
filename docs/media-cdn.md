@@ -1,6 +1,8 @@
 # Media out of git: options and a plan
 
-Status: decided against, 2026-11-24. The media stays in `public/`. Hosting it there costs about $0 on Vercel Pro, and the move would add a store, a rewrite, a manifest and a catalog release to save cents a month. Kept as a record of the measurements and options, in case traffic or the repository's size changes that.
+Status: in progress, from 2026-12-15. The decision against it (2026-11-24) didn't hold: once `public/` passed 4.3 GB with the effects and HotS effects, the project's Deployment Storage reached 360 GB, about $1.20 a day (2026-12-12), as each deployment kept its own copy. Steps 0 to 3 are done on `adrianbw-media-blob`; the catalog's release (step 4) would now be 0.7.0, as 0.6.x shipped with the old URLs. Two changes to the plan: the site's URLs don't carry `?v=` (the manifest is too big for the browser), so a re-uploaded file can be a day stale; and `import-effects.mjs` keeps writing to `public/` until step 6, as a partial `public/media/` would hide the rest from `upload-media`.
+
+_Earlier status, 2026-11-24: decided against._ The media stays in `public/`. Hosting it there costs about $0 on Vercel Pro, and the move would add a store, a rewrite, a manifest and a catalog release to save cents a month. Kept as a record of the measurements and options, in case traffic or the repository's size changes that.
 
 ## The problem
 

@@ -1,12 +1,12 @@
 // Builds the Search Index (GLOSSARY.md), what the doodad, set and effect search routes read, into
 // .search/ (git-ignored), before `next build`. lib/search-index/layout.ts says where each file goes.
-// The catalog's fields are extracted with the gallery listed from this checkout's public/doodads
-// rather than GitHub's API.
+// The catalog's fields are extracted with the gallery listed from media/manifest.json (what the
+// media's Blob store holds) rather than GitHub's API.
 //
 // No route downloads or embeds the catalog: everything it needs is here, and
 // next.config.mjs ships the folder with the function.
 
-import { cpSync, existsSync, readdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -44,6 +44,7 @@ import {
 } from "@team-antioch/sc2-effect-finder";
 
 import { effectMediaPath } from "../lib/effect-search/effects.ts";
+import { mediaFolderUrl } from "../lib/media.ts";
 import { SEARCH_INDEX } from "../lib/search-index/layout.ts";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -73,13 +74,19 @@ cpSync(SET_LOOKS_PATH, SEARCH_INDEX.setLooks());
 cpSync(EFFECT_LOOKS_PATH, SEARCH_INDEX.effectLooks());
 cpSync(HOTS_EFFECT_LOOKS_PATH, SEARCH_INDEX.hotsEffectLooks());
 
-// The extractor lists the gallery through GitHub's API. Answer that one call from this checkout,
-// so the catalog matches the pictures being deployed and a build never meets the API's rate limit.
+// What the media's Blob store holds (docs/media-cdn.md): scripts/upload-media.mjs keeps the list.
+const media = new Set(
+  Object.keys(JSON.parse(readFileSync(path.join(root, "media/manifest.json"), "utf8")).files),
+);
+
+// The extractor lists the gallery through GitHub's API. Answer that one call from the media
+// manifest, so the catalog matches the pictures being served and a build never meets the API's
+// rate limit.
 const galleryTree = () => ({
   truncated: false,
-  tree: readdirSync(path.join(root, "public/doodads")).map((file) => ({
-    path: `public/doodads/${file}`,
-  })),
+  tree: [...media]
+    .filter((file) => /^doodads\/[^/]+$/.test(file))
+    .map((file) => ({ path: `public/${file}` })),
 });
 const fetchWithLocalGallery = (url, init) =>
   String(url) === GALLERY_TREE_URL
@@ -110,15 +117,16 @@ log(`${finder.cards.size} cards, ${finder.embeddedOnOpen} embedded -> ${out}`);
 finder.close();
 
 // The sets: their cards' text doesn't depend on where the pictures are, so the vectors are the
-// route's whatever base it gives. Every set's pictures must be in public/sets.
+// route's whatever base it gives. Every set's pictures must be in the media's sets folder.
 const looks = readSetLooks(SEARCH_INDEX.setLooks());
-const missing = [...looks.keys()].filter(
-  (id) => !existsSync(path.join(root, "public/sets", id)),
+const setsWithPictures = new Set(
+  [...media].filter((file) => file.startsWith("sets/")).map((file) => file.split("/")[1]),
 );
+const missing = [...looks.keys()].filter((id) => !setsWithPictures.has(id));
 if (missing.length)
-  throw new Error(`No pictures in public/sets for: ${missing.join(", ")}`);
+  throw new Error(`No pictures in the media's sets folder for: ${missing.join(", ")}`);
 const setFinder = await openSetFinder({
-  cards: setCards(looks, { base: "/sets" }),
+  cards: setCards(looks, { base: mediaFolderUrl("sets") }),
   embedder,
   cacheFile: setVectorCacheFile(embedder.model, out),
 });
@@ -128,12 +136,9 @@ log(
 setFinder.close();
 
 // The effects, likewise: StarCraft II's, then Heroes of the Storm's. Every effect's media must be
-// in its folder (public/effects, public/hots-effects), at its model's path.
+// in its media folder (effects, hots-effects), at its model's path.
 const effectMediaMissing = (looks, folder) =>
-  [...looks.keys()].filter(
-    (file) =>
-      !existsSync(path.join(root, "public", folder, `${effectMediaPath(file)}.jpg`)),
-  );
+  [...looks.keys()].filter((file) => !media.has(`${folder}/${effectMediaPath(file)}.jpg`));
 for (const { label, looks, folder, vectorsDir } of [
   {
     label: "effect",
@@ -151,10 +156,10 @@ for (const { label, looks, folder, vectorsDir } of [
   const noMedia = effectMediaMissing(looks, folder);
   if (noMedia.length)
     throw new Error(
-      `No picture in public/${folder} for ${noMedia.length} effects, such as ${noMedia.slice(0, 3).join(", ")}`,
+      `No picture in the media's ${folder} folder for ${noMedia.length} effects, such as ${noMedia.slice(0, 3).join(", ")}`,
     );
   const effectFinder = await openEffectFinder({
-    cards: effectCards(looks, { base: `/${folder}` }),
+    cards: effectCards(looks, { base: mediaFolderUrl(folder) }),
     embedder,
     cacheFile: effectVectorCacheFile(embedder.model, vectorsDir),
   });
