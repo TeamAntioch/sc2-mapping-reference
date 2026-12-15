@@ -19,7 +19,7 @@ import {
 import { readStockDoodadSources } from "@team-antioch/sc2-asset-catalog/catalog/doodad-search.js";
 import {
   extractCatalog,
-  GALLERY_TREE_URL,
+  GALLERY_MANIFEST_URL,
 } from "@team-antioch/sc2-asset-catalog/catalog/extract-catalog.js";
 import { readEffectLooks } from "@team-antioch/sc2-asset-catalog/catalog/effect-looks.js";
 import { readSetLooks } from "@team-antioch/sc2-asset-catalog/catalog/set-looks.js";
@@ -75,22 +75,14 @@ cpSync(EFFECT_LOOKS_PATH, SEARCH_INDEX.effectLooks());
 cpSync(HOTS_EFFECT_LOOKS_PATH, SEARCH_INDEX.hotsEffectLooks());
 
 // What the media's Blob store holds (docs/media-cdn.md): scripts/upload-media.mjs keeps the list.
-const media = new Set(
-  Object.keys(JSON.parse(readFileSync(path.join(root, "media/manifest.json"), "utf8")).files),
-);
+const manifestText = readFileSync(path.join(root, "media/manifest.json"), "utf8");
+const media = new Set(Object.keys(JSON.parse(manifestText).files));
 
-// The extractor lists the gallery through GitHub's API. Answer that one call from the media
-// manifest, so the catalog matches the pictures being served and a build never meets the API's
-// rate limit.
-const galleryTree = () => ({
-  truncated: false,
-  tree: [...media]
-    .filter((file) => /^doodads\/[^/]+$/.test(file))
-    .map((file) => ({ path: `public/${file}` })),
-});
+// The extractor lists the gallery from the store's copy of the manifest. Answer that one call from
+// this checkout's, so the catalog matches the pictures being deployed, before they're uploaded too.
 const fetchWithLocalGallery = (url, init) =>
-  String(url) === GALLERY_TREE_URL
-    ? Promise.resolve(Response.json(galleryTree()))
+  String(url) === GALLERY_MANIFEST_URL
+    ? Promise.resolve(new Response(manifestText, { headers: { "content-type": "application/json" } }))
     : globalThis.fetch(url, init);
 
 const sourcesOptions = {
