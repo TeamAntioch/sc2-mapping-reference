@@ -10,6 +10,7 @@ export const SEARCH_ROUTES = {
   sets: "/api/set-search",
   effects: "/api/effect-search",
   hotsEffects: "/api/hots-effect-search",
+  hotsDoodads: "/api/hots-doodad-search",
 } as const;
 
 export type SearchRoute = (typeof SEARCH_ROUTES)[keyof typeof SEARCH_ROUTES];

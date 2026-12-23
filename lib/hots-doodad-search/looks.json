@@ -1,0 +1,1003 @@
+{
+  "storm_doodad_heaven1_jungle_a_to": {
+    "look": "flat triangular patch that fills a gap in the ground with the map's own terrain texture",
+    "kind": "natural",
+    "size": "large",
+    "role": "cliff",
+    "story": [
+      "nature"
+    ],
+    "biome": [
+      "any"
+    ],
+    "state": "blank",
+    "problems": [
+      "Takes the map's ground texture, so on its own it is a plain shape"
+    ],
+    "models": [
+      {
+        "file": "Assets/TerrainObjects/storm_doodad_heaven1_jungle_a_to/storm_doodad_heaven1_jungle_a_to.m3"
+      }
+    ]
+  },
+  "storm_doodad_heaven_skybox": {
+    "look": "sky backdrop glowing from deep red through orange to dusky gold, like a sunset or a burning sky",
+    "kind": "natural",
+    "size": "huge",
+    "role": "effect",
+    "story": [
+      "nature",
+      "battle"
+    ],
+    "biome": [
+      "any"
+    ],
+    "problems": [
+      "Pictured from its texture: the model is a huge sphere seen from inside"
+    ],
+    "models": [
+      {
+        "file": "Assets/SkyBoxes/storm_doodad_heaven_skybox/storm_doodad_heaven_skybox.m3"
+      }
+    ]
+  },
+  "storm_doodad_kingscrest_gardens_obelisk_tall": {
+    "look": "fluted grey stone pedestal with gold trim, a shield emblem on its side and a gold ornament floating above it",
+    "kind": "built",
+    "size": "medium",
+    "role": "structure",
+    "story": [
+      "city",
+      "temple"
+    ],
+    "biome": [
+      "urban"
+    ],
+    "models": [
+      {
+        "file": "Assets/Buildings/storm_doodad_kingscrest_gardens_obelisk_tall/storm_doodad_kingscrest_gardens_obelisk_tall_00.m3",
+        "note": "gold eight-pointed star or sun"
+      },
+      {
+        "file": "Assets/Buildings/storm_doodad_kingscrest_gardens_obelisk_tall/storm_doodad_kingscrest_gardens_obelisk_tall_01.m3",
+        "note": "gold crescent moon with blue glass"
+      }
+    ]
+  },
+  "storm_doodad_kingscrest_ravencourt_grass": {
+    "look": "sparse tufts of dry brown grass with thin curved blades",
+    "kind": "natural",
+    "size": "tiny",
+    "role": "foliage",
+    "story": [
+      "nature",
+      "abandoned",
+      "graveyard"
+    ],
+    "biome": [
+      "any"
+    ],
+    "models": [
+      {
+        "file": "Assets/Foliage/storm_doodad_kingscrest_ravencourt_grass/storm_doodad_kingscrest_ravencourt_grass_00.m3"
+      },
+      {
+        "file": "Assets/Foliage/storm_doodad_kingscrest_ravencourt_grass/storm_doodad_kingscrest_ravencourt_grass_01.m3"
+      },
+      {
+        "file": "Assets/Foliage/storm_doodad_kingscrest_ravencourt_grass/storm_doodad_kingscrest_ravencourt_grass_02.m3",
+        "note": "single flat spray"
+      },
+      {
+        "file": "Assets/Foliage/storm_doodad_kingscrest_ravencourt_grass/storm_doodad_kingscrest_ravencourt_grass_03.m3",
+        "note": "wide flat spray"
+      },
+      {
+        "file": "Assets/Foliage/storm_doodad_kingscrest_ravencourt_grass/storm_doodad_kingscrest_ravencourt_grass_04.m3"
+      },
+      {
+        "file": "Assets/Foliage/storm_doodad_kingscrest_ravencourt_grass/storm_doodad_kingscrest_ravencourt_grass_05.m3",
+        "note": "single flat spray"
+      }
+    ]
+  },
+  "storm_doodad_luxcrypt_vases_death": {
+    "look": "clay vase smashing into flying shards, painted with bands and jewels",
+    "kind": "built",
+    "size": "small",
+    "role": "effect",
+    "story": [
+      "temple",
+      "ruin"
+    ],
+    "biome": [
+      "desert"
+    ],
+    "state": "breaking",
+    "problems": [
+      "Plays once as it breaks; the picture is one moment of it"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_luxcrypt_vases_death/storm_doodad_luxcrypt_vases_death_00.m3",
+        "note": "tall tan vase"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_luxcrypt_vases_death/storm_doodad_luxcrypt_vases_death_01.m3",
+        "note": "tall dark vase"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_luxcrypt_vases_death/storm_doodad_luxcrypt_vases_death_02.m3",
+        "note": "round squat pot"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_luxcrypt_vases_death/storm_doodad_luxcrypt_vases_death_03.m3",
+        "note": "square purple-jewelled urn"
+      }
+    ]
+  },
+  "storm_doodad_scbraxis_terranfillerprops": {
+    "look": "terran living-quarters and street clutter: tables, chair, computer terminal, bottles, toolbox, fridge, tyres, bins and portable toilets",
+    "kind": "built",
+    "size": "small",
+    "role": "prop",
+    "story": [
+      "terran",
+      "city",
+      "camp",
+      "abandoned",
+      "military"
+    ],
+    "biome": [
+      "urban"
+    ],
+    "problems": [
+      "15 to 19 draw nearly black: their texture coordinates are collapsed in the game's file",
+      "Glowing or see-through parts draw as flat white in this picture"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_00.m3",
+        "note": "bottle and can"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_01.m3",
+        "note": "metal table"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_02.m3",
+        "note": "table with computer"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_03.m3",
+        "note": "table with a red toolbox and bottles"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_04.m3",
+        "note": "computer terminal on a stand"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_05.m3",
+        "note": "padded chair"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_06.m3",
+        "note": "red toolbox"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_07.m3",
+        "note": "green fridge"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_08.m3",
+        "note": "two-wheeled tank trailer or generator"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_09.m3",
+        "note": "stack of tyres"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_10.m3",
+        "note": "stack of tyres with one leaning"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_11.m3",
+        "note": "blue portable toilet"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_12.m3",
+        "note": "blue portable toilet wrapped in purple zerg tentacles and green eggs"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_13.m3",
+        "note": "green cargo crate on small wheels"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_14.m3",
+        "note": "green rubbish bin"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_15.m3",
+        "note": "rough wheeled cart, nearly black"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_16.m3",
+        "note": "rough toilet cabin, nearly black"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_17.m3",
+        "note": "rough crate with open lid, nearly black"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_18.m3",
+        "note": "rough bin, nearly black"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_scbraxis_terranfillerprops/storm_doodad_scbraxis_terranfillerprops_19.m3",
+        "note": "rough stacked block, nearly black"
+      }
+    ]
+  },
+  "storm_doodad_sczion_bones": {
+    "look": "bleached skeleton of a large spined alien beast with hooked claws and long ribs",
+    "kind": "natural",
+    "size": "large",
+    "role": "prop",
+    "story": [
+      "graveyard",
+      "zerg-infestation",
+      "nature",
+      "abandoned"
+    ],
+    "biome": [
+      "desert",
+      "ash",
+      "rock"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_bones/storm_doodad_sczion_bones_00.m3",
+        "note": "whole skeleton lying down"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_bones/storm_doodad_sczion_bones_01.m3",
+        "note": "reared-up skull, tusks and spine"
+      }
+    ]
+  },
+  "storm_doodad_sczion_brokenmissile": {
+    "look": "crashed unexploded missile, green and yellow with crumpled fins, half buried in broken rock",
+    "kind": "built",
+    "size": "medium",
+    "role": "prop",
+    "story": [
+      "terran",
+      "military",
+      "battle",
+      "wreckage",
+      "crash"
+    ],
+    "biome": [
+      "any"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_brokenmissile/storm_doodad_sczion_brokenmissile_00.m3",
+        "note": "tilted, smoking"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_brokenmissile/storm_doodad_sczion_brokenmissile_01.m3",
+        "note": "lying on its side"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_brokenmissile/storm_doodad_sczion_brokenmissile_02.m3",
+        "note": "nose down"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_brokenmissile/storm_doodad_sczion_brokenmissile_03.m3",
+        "note": "nose down, smoking"
+      }
+    ]
+  },
+  "storm_doodad_sczion_cable": {
+    "look": "hanging cable or wire drooping between two points, plain grey",
+    "kind": "built",
+    "size": "medium",
+    "role": "prop",
+    "story": [
+      "terran",
+      "industry",
+      "city"
+    ],
+    "biome": [
+      "any"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_cable/storm_doodad_sczion_cable_00.m3",
+        "note": "short thick U-shaped loop"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_cable/storm_doodad_sczion_cable_01.m3",
+        "note": "deep U-shaped loop"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_cable/storm_doodad_sczion_cable_02.m3",
+        "note": "long shallow curve"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_cable/storm_doodad_sczion_cable_03.m3",
+        "note": "very long thin curve"
+      }
+    ]
+  },
+  "storm_doodad_sczion_canisterspawnsplat": {
+    "look": "round rusted metal floor pad with bolted plates and three clamps around a lit central socket",
+    "kind": "built",
+    "size": "medium",
+    "role": "decal",
+    "story": [
+      "terran",
+      "industry",
+      "military",
+      "lab"
+    ],
+    "biome": [
+      "urban",
+      "space"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_canisterspawnsplat/storm_doodad_sczion_canisterspawnsplat.m3"
+      }
+    ]
+  },
+  "storm_doodad_sczion_civilian": {
+    "look": "punk scavenger or raider civilian standing in dark padded clothes and scrap armour, with red armbands, metal gauntlets, spiked shoulders, goggles or a gas mask",
+    "kind": "creature",
+    "size": "small",
+    "role": "prop",
+    "story": [
+      "terran",
+      "city",
+      "abandoned",
+      "camp",
+      "mercenary"
+    ],
+    "biome": [
+      "urban"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_civilian/storm_doodad_sczion_civilian_00.m3",
+        "note": "bald, goggles and red bandana, chains, one spiked shoulder, baseball bat on the back"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_civilian/storm_doodad_sczion_civilian_01.m3",
+        "note": "dark cap with a red crest, gas mask"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_civilian/storm_doodad_sczion_civilian_02.m3",
+        "note": "spiked helmet, red bandana"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_civilian/storm_doodad_sczion_civilian_03.m3",
+        "note": "red mohawk, goggles, both shoulders spiked"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_civilian/storm_doodad_sczion_civilian_04.m3",
+        "note": "bald, gas mask, spiked shoulder plate"
+      }
+    ]
+  },
+  "storm_doodad_sczion_constructionvehicle": {
+    "look": "blocky construction walker or digger with two heavy segmented arms on a square base, plain untextured grey",
+    "kind": "built",
+    "size": "large",
+    "role": "prop",
+    "story": [
+      "terran",
+      "industry",
+      "mining"
+    ],
+    "biome": [
+      "urban"
+    ],
+    "state": "unfinished",
+    "problems": [
+      "An unfinished model: it names no textures, so it draws plain grey"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_constructionvehicle/storm_doodad_sczion_constructionvehicle.m3"
+      }
+    ]
+  },
+  "storm_doodad_sczion_conveyorbelt": {
+    "look": "conveyor belt system: heavy dark machine housings with green lights, and long straight or curved belt rails to run between them",
+    "kind": "built",
+    "size": "huge",
+    "role": "structure",
+    "story": [
+      "terran",
+      "industry",
+      "mining"
+    ],
+    "biome": [
+      "urban"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_conveyorbelt/storm_doodad_sczion_conveyorbelt_00.m3",
+        "note": "two machines joined by a belt"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_conveyorbelt/storm_doodad_sczion_conveyorbelt_01.m3",
+        "note": "single feeder machine"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_conveyorbelt/storm_doodad_sczion_conveyorbelt_02.m3",
+        "note": "long thin straight track"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_conveyorbelt/storm_doodad_sczion_conveyorbelt_03.m3",
+        "note": "raised curving track on posts"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_conveyorbelt/storm_doodad_sczion_conveyorbelt_04.m3",
+        "note": "curved floor rails"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_conveyorbelt/storm_doodad_sczion_conveyorbelt_05.m3",
+        "note": "straight floor rails"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_conveyorbelt/storm_doodad_sczion_conveyorbelt_06.m3",
+        "note": "wide machine housing"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_conveyorbelt/storm_doodad_sczion_conveyorbelt_07.m3",
+        "note": "curved floor rails, other way"
+      }
+    ]
+  },
+  "storm_doodad_sczion_crane": {
+    "look": "industrial crane on a round turret base, with a bulky rusted cab and a jointed arm ending in a claw",
+    "kind": "built",
+    "size": "large",
+    "role": "structure",
+    "story": [
+      "terran",
+      "industry",
+      "mining",
+      "wreckage"
+    ],
+    "biome": [
+      "urban"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_crane/storm_doodad_sczion_crane.m3"
+      }
+    ]
+  },
+  "storm_doodad_sczion_factory_damaged": {
+    "look": "damaged terran factory building with purple armour plates, clawed feet, yellow warning lights and a torn-open side",
+    "kind": "built",
+    "size": "large",
+    "role": "structure",
+    "story": [
+      "terran",
+      "military",
+      "industry",
+      "battle",
+      "abandoned"
+    ],
+    "biome": [
+      "urban",
+      "ash"
+    ],
+    "state": "damaged",
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_factory_damaged/storm_doodad_sczion_factory_damaged.m3"
+      }
+    ]
+  },
+  "storm_doodad_sczion_grate": {
+    "look": "metal floor grates with slatted centres in heavy rusted frames, in many lengths and widths, for sewers, vents and walkways",
+    "kind": "built",
+    "size": "medium",
+    "role": "decal",
+    "story": [
+      "terran",
+      "industry",
+      "city",
+      "space-station"
+    ],
+    "biome": [
+      "urban",
+      "space"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_00.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_01.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_02.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_03.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_04.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_05.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_06.m3",
+        "note": "wide double panel"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_07.m3",
+        "note": "extra long"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_08.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_09.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_10.m3",
+        "note": "square double panel"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_11.m3",
+        "note": "wide double panel"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_12.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_13.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_14.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_15.m3",
+        "note": "extra long"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_16.m3",
+        "note": "square double panel"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_grate/storm_doodad_sczion_grate_17.m3"
+      }
+    ]
+  },
+  "storm_doodad_sczion_industrialkit": {
+    "look": "industrial tanks and boilers: riveted grey-green metal cylinders with pipes, green lights and glowing orange furnace windows",
+    "kind": "built",
+    "size": "medium",
+    "role": "structure",
+    "story": [
+      "terran",
+      "industry",
+      "lab"
+    ],
+    "biome": [
+      "urban",
+      "space"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_industrialkit/storm_doodad_sczion_industrialkit_00.m3",
+        "note": "tank lying on a cradle"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_industrialkit/storm_doodad_sczion_industrialkit_01.m3",
+        "note": "round boiler with an orange window"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_industrialkit/storm_doodad_sczion_industrialkit_02.m3",
+        "note": "tank on a lattice tower"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_industrialkit/storm_doodad_sczion_industrialkit_03.m3",
+        "note": "tall boiler with an orange window"
+      }
+    ]
+  },
+  "storm_doodad_sczion_jungle_a": {
+    "look": "huge dark industrial platform with domed towers, orange-lit windows and antennas, standing on pilings above the edge of the map",
+    "kind": "built",
+    "size": "huge",
+    "role": "structure",
+    "story": [
+      "terran",
+      "industry",
+      "city"
+    ],
+    "biome": [
+      "urban"
+    ],
+    "problems": [
+      "Glowing or see-through parts draw as flat white in this picture"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_jungle_a/storm_doodad_sczion_jungle_a_00.m3",
+        "note": "the platform and buildings"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_jungle_a/storm_doodad_sczion_jungle_a_01.m3",
+        "note": "the green waste pouring off it, without the platform"
+      }
+    ]
+  },
+  "storm_doodad_sczion_junkgrinder": {
+    "look": "industrial scrap grinder: a round metal hopper lined with dark plates, ringed by a pipe-clad rim, with toothed rollers and chutes over green glowing sludge",
+    "kind": "built",
+    "size": "huge",
+    "role": "structure",
+    "story": [
+      "terran",
+      "industry",
+      "wreckage"
+    ],
+    "biome": [
+      "urban"
+    ],
+    "problems": [
+      "Glowing or see-through parts draw as flat white in this picture"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkgrinder/storm_doodad_sczion_junkgrinder_00.m3",
+        "note": "one wedge of the hopper wall and rim"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkgrinder/storm_doodad_sczion_junkgrinder_01.m3",
+        "note": "the whole ring with rollers and chutes"
+      }
+    ]
+  },
+  "storm_doodad_sczion_junkpile": {
+    "look": "heaps and mounds of scrap metal, pipes, tyres and rubble, with loose pieces to scatter: a hose, a steel girder, a brick and a cinder block",
+    "kind": "built",
+    "size": "medium",
+    "role": "clutter",
+    "story": [
+      "terran",
+      "wreckage",
+      "abandoned",
+      "industry",
+      "city"
+    ],
+    "biome": [
+      "urban",
+      "ash"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_00.m3",
+        "note": "low heap with tyres and pipes"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_01.m3",
+        "note": "heap with corrugated sheet and cinder block"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_02.m3",
+        "note": "small heap with a chain"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_03.m3",
+        "note": "small heap with a vent grille"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_04.m3",
+        "note": "ribbed hose"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_05.m3",
+        "note": "steel girder"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_06.m3",
+        "note": "red brick"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_07.m3",
+        "note": "cinder block"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_08.m3",
+        "note": "wide mound"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_09.m3",
+        "note": "wide low mound"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_10.m3",
+        "note": "half mound with a cut edge"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_11.m3",
+        "note": "steep corner mound"
+      }
+    ]
+  },
+  "storm_doodad_sczion_lightkit": {
+    "look": "street lamps and floodlight posts: dark industrial poles with an angled lamp arm or a cluster of floodlights",
+    "kind": "built",
+    "size": "large",
+    "role": "prop",
+    "story": [
+      "terran",
+      "city",
+      "industry",
+      "military"
+    ],
+    "biome": [
+      "urban"
+    ],
+    "problems": [
+      "The lamps' light beams don't show in this picture"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_lightkit/storm_doodad_sczion_lightkit_00.m3",
+        "note": "angled street lamp with its light beam"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_lightkit/storm_doodad_sczion_lightkit_01.m3",
+        "note": "floodlight post with its light beam"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_lightkit/storm_doodad_sczion_lightkit_02.m3",
+        "note": "angled street lamp"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_lightkit/storm_doodad_sczion_lightkit_03.m3",
+        "note": "angled street lamp"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_lightkit/storm_doodad_sczion_lightkit_04.m3",
+        "note": "floodlight post"
+      }
+    ]
+  },
+  "storm_doodad_sczion_nukesilo": {
+    "look": "round armoured missile silo with tall prongs around a glowing orange core and red lights around its base",
+    "kind": "built",
+    "size": "huge",
+    "role": "structure",
+    "story": [
+      "terran",
+      "military",
+      "lab"
+    ],
+    "biome": [
+      "urban",
+      "space"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_nukesilo/storm_doodad_sczion_nukesilo.m3"
+      }
+    ]
+  },
+  "storm_doodad_sczion_sewerkit": {
+    "look": "large sewer and chemical-plant pits: walled basins of green toxic sludge with pipework, pumping towers and catwalks on tall pilings above",
+    "kind": "built",
+    "size": "huge",
+    "role": "structure",
+    "story": [
+      "terran",
+      "industry",
+      "city",
+      "lab"
+    ],
+    "biome": [
+      "urban",
+      "swamp"
+    ],
+    "problems": [
+      "The round basins and pit walls have no texture in the game's files, so they draw plain grey",
+      "Glowing or see-through parts draw as flat white in this picture"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sewerkit/storm_doodad_sczion_sewerkit_00.m3",
+        "note": "round basin with silos and pipes"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sewerkit/storm_doodad_sczion_sewerkit_01.m3",
+        "note": "round basin with coiled pipes"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sewerkit/storm_doodad_sczion_sewerkit_02.m3",
+        "note": "catwalk platform over a long pit"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sewerkit/storm_doodad_sczion_sewerkit_03.m3",
+        "note": "tower platform over a pit"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sewerkit/storm_doodad_sczion_sewerkit_04.m3",
+        "note": "raised platform over a pit"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sewerkit/storm_doodad_sczion_sewerkit_05.m3",
+        "note": "deep pit with rusty drain"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sewerkit/storm_doodad_sczion_sewerkit_06.m3",
+        "note": "narrow deep pit with rusty drain"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sewerkit/storm_doodad_sczion_sewerkit_07.m3",
+        "note": "platform on pilings against two walls"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sewerkit/storm_doodad_sczion_sewerkit_08.m3",
+        "note": "narrow platform on pilings"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sewerkit/storm_doodad_sczion_sewerkit_09.m3",
+        "note": "small drain pit with a long boom"
+      }
+    ]
+  },
+  "storm_doodad_sczion_shieldwall": {
+    "look": "force-field gate: one tall dark armoured generator pylon and small floor emitters with green lights, set out around an open gap",
+    "kind": "built",
+    "size": "large",
+    "role": "structure",
+    "story": [
+      "terran",
+      "military",
+      "lab",
+      "industry"
+    ],
+    "biome": [
+      "urban",
+      "space"
+    ],
+    "problems": [
+      "The force field itself doesn't show in this picture"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_shieldwall/storm_doodad_sczion_shieldwall.m3"
+      }
+    ]
+  },
+  "storm_doodad_sczion_shieldwall_death": {
+    "look": "force-field gate generator bursting apart, its dark pylon cracked and sparking among flying debris",
+    "kind": "built",
+    "size": "large",
+    "role": "effect",
+    "story": [
+      "terran",
+      "military",
+      "battle",
+      "wreckage"
+    ],
+    "biome": [
+      "urban",
+      "space"
+    ],
+    "state": "exploding",
+    "problems": [
+      "Plays once as it breaks; the picture is one moment of it"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_shieldwall_death/storm_doodad_sczion_shieldwall_death.m3"
+      }
+    ]
+  },
+  "storm_doodad_sczion_sludgemonster": {
+    "look": "thin tentacled sludge creature rising upright from green ooze, its head a single eye among bricks and cinder blocks",
+    "kind": "creature",
+    "size": "large",
+    "role": "prop",
+    "story": [
+      "zerg-infestation",
+      "city",
+      "nature"
+    ],
+    "biome": [
+      "swamp",
+      "urban"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_sludgemonster/storm_doodad_sczion_sludgemonster.m3"
+      }
+    ]
+  },
+  "storm_doodad_sczion_toxicsludge": {
+    "look": "flat square pool surface of murky green toxic sludge with small bubbles",
+    "kind": "natural",
+    "size": "large",
+    "role": "decal",
+    "story": [
+      "industry",
+      "lab",
+      "nature"
+    ],
+    "biome": [
+      "swamp",
+      "urban"
+    ],
+    "problems": [
+      "Pictured from its texture, as the render shows only a white plane"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_toxicsludge/storm_doodad_sczion_toxicsludge.m3"
+      }
+    ]
+  },
+  "storm_doodad_sczion_uraniumcanister": {
+    "look": "small capped metal canister with a glass side glowing bright green, with a radiation symbol on the lid, for radioactive or chemical waste",
+    "kind": "built",
+    "size": "small",
+    "role": "prop",
+    "story": [
+      "terran",
+      "lab",
+      "industry"
+    ],
+    "biome": [
+      "urban",
+      "space"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_sczion_uraniumcanister/storm_doodad_sczion_uraniumcanister.m3"
+      }
+    ]
+  },
+  "storm_doodad_wintercrest_cratersplat": {
+    "look": "round dark brown dirt crater on the ground with thrown-up rocks and scorched streaks around it",
+    "kind": "natural",
+    "size": "small",
+    "role": "decal",
+    "story": [
+      "battle",
+      "nature"
+    ],
+    "biome": [
+      "any"
+    ],
+    "problems": [
+      "A ground decal, pictured from its texture"
+    ],
+    "models": [
+      {
+        "file": "Assets/Doodads/storm_doodad_wintercrest_cratersplat/storm_doodad_wintercrest_cratersplat_00.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_wintercrest_cratersplat/storm_doodad_wintercrest_cratersplat_01.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_wintercrest_cratersplat/storm_doodad_wintercrest_cratersplat_02.m3"
+      },
+      {
+        "file": "Assets/Doodads/storm_doodad_wintercrest_cratersplat/storm_doodad_wintercrest_cratersplat_03.m3"
+      }
+    ]
+  }
+}

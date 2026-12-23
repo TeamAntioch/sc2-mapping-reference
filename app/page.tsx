@@ -10,12 +10,18 @@ import {
   publishedEffects,
   publishedHotsEffects,
 } from "@/lib/effect-search/effects";
+import { publishedHotsDoodads } from "@/lib/hots-doodad-search/doodads";
 import { publishedSets } from "@/lib/set-search/sets";
 
 const sets = publishedSets();
 const firstSetPicture = sets[0].pictures[0] ?? sets[0].views[0];
 const effects = publishedEffects();
 const hotsEffects = publishedHotsEffects();
+const hotsDoodads = publishedHotsDoodads();
+/** The family on the home page's card. */
+const hotsDoodadCard =
+  hotsDoodads.find(({ id }) => id === "storm_doodad_sczion_civilian") ??
+  hotsDoodads[0];
 
 const sections: {
   name: string;
@@ -44,6 +50,12 @@ const sections: {
     name: "Effects",
     count: effects.length,
     url: "/effects",
+  },
+  {
+    imageUrl: `${hotsDoodadCard.models[0].picture}_tn.jpg`,
+    name: "HotS Doodads",
+    count: hotsDoodads.length,
+    url: "/hots-doodads",
   },
   {
     imageUrl: hotsEffects[0].picture.url,
@@ -94,7 +106,7 @@ export default function Home() {
         <p className="mt-3 max-w-xl text-slate-400">
           Browse every cliff, doodad, effect and tileset, terrain scenes and
           sample maps to download, the campaign&apos;s cutscene sets and Heroes
-          of the Storm&apos;s effects, and search doodads, sets and effects in
+          of the Storm&apos;s doodads and effects, and search doodads, sets and effects in
           plain words.
         </p>
         <div className="mt-6 h-px max-w-md bg-linear-to-r from-cyan-400/70 to-transparent" />

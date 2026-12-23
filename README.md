@@ -50,6 +50,10 @@ Live site: see the repository's "About" link. Source:
   unchanged and filmed there the same way. Its "How do I use these?" dialog says how
   to get one into a map: extracting the `.m3` and its textures, importing them, and
   making a Model and an actor.
+- **Heroes of the Storm's doodads.** The HotS Doodads page shows a first batch of
+  Heroes of the Storm's doodad models, one tile a family, searched in plain words as
+  the doodads are. Opening one shows each variation rendered from four sides, what
+  its picture gets wrong, and its model path to copy. `#<id>` links to an opened one.
 - **Doodad palette.** Collect doodads in a side panel while you browse, so you
   have a shortlist to build from. It is also kept in `localStorage`.
 - A sci-fi console look, built with Tailwind CSS.
@@ -188,6 +192,28 @@ node scripts/import-effects.mjs --out public/hots-effects --clips-only --merge \
 `Storm_FX_Guldan_Base_DemonicCircle_Cast_B` draws nothing in either fast-move recording, so its
 media and its entry in `media.json` are the first tour's, put back from git (`7ba0566d`).
 
+**HotS doodads.** Heroes of the Storm's `storm_doodad_*` models, one tile per
+Doodad Family (every model with the same name less its `_00` number). The page
+holds a first batch: 29 of about 2,070 families, 124 of about 6,100 models. Their
+looks are this site's own, in `lib/hots-doodad-search/looks.json`: the fields of
+sc2-asset-catalog's doodad descriptions, `problems` (what the picture gets wrong)
+and each model's path with a note on what sets it apart. As with the catalog, a
+look never names a hero, a place or a game. To add families:
+
+1. Extract the models and the textures they name from HotS's storage, into a
+   folder outside every repo. The files are Blizzard's and are never committed:
+   only pictures and words are published.
+2. Render each model with sc2-adjutant's
+   `npm run thumbnails -- <model> --model <file.m3> --out <renders>`, its textures
+   beside it. Renders run several at a time sometimes come out with blocky
+   pieces missing: render those again on their own. A ground decal or a sky
+   doesn't render, so put its texture in a second folder as `<model>.png`.
+3. Add the families to `looks.json`, written from the pictures at full size.
+4. `node scripts/import-hots-doodads.mjs <renders> [<textures>]` makes the
+   pictures in `public/media/hots-doodads/` (git-ignored), then
+   `pnpm upload-media hots-doodads` sends them. These pictures are only in the
+   Blob store, not in `public/`. Commit `media/manifest.json`.
+
 **Search index.** `pnpm build-search-index` (run by `pnpm build`) runs
 `scripts/build-search-index.mjs`, which writes `.search/` (git-ignored), laid out as
 `lib/search-index/layout.ts` says:
@@ -201,8 +227,8 @@ media and its entry in `media.json` are the first tour's, put back from git (`7b
 3. downloads the gte-small embeddings model;
 4. embeds every doodad, set and effect card (StarCraft II's and HotS's), so a
    request only has to embed its own ask. It stops if the manifest has no
-   pictures for a set in `sets/`, or no picture for an effect in `effects/` or
-   `hots-effects/`.
+   pictures for a set in `sets/`, no picture for an effect in `effects/` or
+   `hots-effects/`, or is missing one of a HotS doodad's in `hots-doodads/`.
 
 At run time `GET /api/doodad-search?q=<ask>` reads only `.search/`. It narrows
 candidates by keyword and embeddings
@@ -215,7 +241,9 @@ cut to the best 24; `&kind=room,exterior` keeps only those kinds.
 `GET /api/effect-search?q=<ask>` does it for effects with
 [`@team-antioch/sc2-effect-finder`](https://github.com/TeamAntioch/sc2-asset-catalog),
 cut to the best 30, with `&kind=burst,beam`, and
-`GET /api/hots-effect-search?q=<ask>` the same for the HotS effects. The routes
+`GET /api/hots-effect-search?q=<ask>` the same for the HotS effects.
+`GET /api/hots-doodad-search?q=<ask>` searches the HotS doodads as
+`/api/doodad-search` does StarCraft II's. The routes
 translate asks in other languages first (with `VERCEL_API_GATEWAY_KEY`), and
 share one per-IP rate limit and one daily Jev budget. `?warm` loads any
 search without asking anything. `next.config.mjs` ships each route's part of

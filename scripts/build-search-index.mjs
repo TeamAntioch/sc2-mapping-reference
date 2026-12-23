@@ -44,6 +44,11 @@ import {
 } from "@team-antioch/sc2-effect-finder";
 
 import { effectMediaPath } from "../lib/effect-search/effects.ts";
+import {
+  hotsDoodadLooks,
+  hotsDoodadPicture,
+  hotsDoodadSources,
+} from "../lib/hots-doodad-search/doodads.ts";
 import { mediaFolderUrl } from "../lib/media.ts";
 import { SEARCH_INDEX } from "../lib/search-index/layout.ts";
 
@@ -60,6 +65,7 @@ const log = (line) => console.log(`[search-index] ${line}`);
 rmSync(dataDir, { recursive: true, force: true });
 rmSync(extractedDir, { recursive: true, force: true });
 rmSync(SEARCH_INDEX.hotsEffectVectors(), { recursive: true, force: true });
+rmSync(SEARCH_INDEX.hotsDoodadVectors(), { recursive: true, force: true });
 for (const file of existsSync(out) ? readdirSync(out) : [])
   if (
     file.startsWith("vectors-") ||
@@ -160,3 +166,25 @@ for (const { label, looks, folder, vectorsDir } of [
   );
   effectFinder.close();
 }
+
+// Heroes of the Storm's doodads, whose looks are this site's own (lib/hots-doodad-search): every
+// model of every family must have its picture and thumbnail in the media's hots-doodads folder.
+const hotsDoodadPicturesMissing = Object.entries(hotsDoodadLooks).flatMap(([id, { models }]) =>
+  models
+    .flatMap(({ file }) => [".jpg", "_tn.jpg"].map((end) => hotsDoodadPicture(id, file) + end))
+    .filter((picture) => !media.has(`hots-doodads/${picture}`)),
+);
+if (hotsDoodadPicturesMissing.length)
+  throw new Error(
+    `${hotsDoodadPicturesMissing.length} pictures aren't in the media's hots-doodads folder, such as ${hotsDoodadPicturesMissing.slice(0, 3).join(", ")}`,
+  );
+const hotsDoodadDir = SEARCH_INDEX.hotsDoodadVectors();
+const hotsDoodadFinder = await openFinder({
+  load: async () => hotsDoodadSources(hotsDoodadDir),
+  embedder,
+  cacheFile: vectorCacheFile(embedder.model, hotsDoodadDir),
+});
+log(
+  `${hotsDoodadFinder.cards.size} HotS doodad cards, ${hotsDoodadFinder.embeddedOnOpen} embedded -> ${hotsDoodadDir}`,
+);
+hotsDoodadFinder.close();

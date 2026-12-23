@@ -36,6 +36,10 @@ const READS: Record<string, readonly string[]> = {
     SEARCH_INDEX.hotsEffectLooks(),
     effectVectorCacheFile(FINDER_MODEL, SEARCH_INDEX.hotsEffectVectors()),
   ],
+  "/api/hots-doodad-search": [
+    inside(SEARCH_INDEX.models()),
+    vectorCacheFile(FINDER_MODEL, SEARCH_INDEX.hotsDoodadVectors()),
+  ],
 };
 
 const fromRoot = (file: string) => path.relative(process.cwd(), file);

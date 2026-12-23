@@ -6,8 +6,8 @@ galleries of doodads, sets, effects, terrain, tilesets, cliffs and maps.
 ## Galleries
 
 **Gallery**:
-A page listing every asset of one sort (doodads, sets, effects, HotS effects, terrain, tilesets,
-cliffs, maps) as tiles.
+A page listing every asset of one sort (doodads, sets, effects, HotS doodads, HotS effects,
+terrain, tilesets, cliffs, maps) as tiles.
 _Avoid_: catalog page, listing
 
 **Searched Gallery**:
@@ -17,6 +17,11 @@ _Avoid_: smart gallery, AI gallery
 **Plain Gallery**:
 A Gallery whose search box only matches names and descriptions.
 _Avoid_: basic gallery, static gallery
+
+**Doodad Family**:
+Heroes of the Storm doodad models whose names differ only in their number (`_00`, `_01`), shown as
+one tile with its variations inside.
+_Avoid_: group, doodad set
 
 ## Searching
 
