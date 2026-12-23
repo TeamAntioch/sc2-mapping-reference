@@ -50,6 +50,12 @@ Live site: see the repository's "About" link. Source:
   unchanged and filmed there the same way. Its "How do I use these?" dialog says how
   to get one into a map: extracting the `.m3` and its textures, importing them, and
   making a Model and an actor.
+- **Units, filmed in game** (a pilot of 35, at `/units`, not in the navigation yet). Army
+  units, heroes and structures, searched by what they look like and do ("a rusty
+  scrap-built tank", "a building that shoots"), with chips for kind and race. A unit is
+  listed once, in the Skin or Form that fits the search best. Its page has a clip and
+  three stills of each Skin and Form, what the game's data says of it, and its ids to
+  copy; `/units/SiegeTank#SiegeTankSieged` links to a Form or Skin.
 - **Doodad palette.** Collect doodads in a side panel while you browse, so you
   have a shortlist to build from. It is also kept in `localStorage`.
 - A sci-fi console look, built with Tailwind CSS.

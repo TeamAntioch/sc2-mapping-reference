@@ -19,3 +19,8 @@ minimumReleaseAgeExclude:
   # Published 2026-11-12, inside the delay when the lockfile moved to pnpm 12. Safe to drop
   # once a day has passed.
   - "@upstash/ratelimit@2.2.1"
+
+# The unit pilot's packages, packed from sc2-asset-catalog's adrianbw-unit-finder before their
+# release. Drop this and vendor/ when they are published.
+overrides:
+  "@team-antioch/sc2-asset-catalog": "file:vendor/team-antioch-sc2-asset-catalog-0.7.0.tgz"

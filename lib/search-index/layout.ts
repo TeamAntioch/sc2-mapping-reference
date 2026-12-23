@@ -2,12 +2,13 @@
 // in .search/ and where the Ranked Searches read it. The script imports this file as it is (Node
 // strips its types), so it uses no TypeScript beyond types, and imports only Node.
 //
-//   .search/data/         the shipped descriptions, Doodad Uses, set looks and effect looks
-//                         (StarCraft II's and Heroes of the Storm's), copied out of the packages
+//   .search/data/         the shipped descriptions, Doodad Uses, set looks, effect looks
+//                         (StarCraft II's and Heroes of the Storm's) and unit looks, copied out of
+//                         the packages, and unit-facts.json: each unit look's facts from SC2GameData
 //   .search/extracted/    the catalog's fields, extracted from SC2GameData
 //   .search/models/       the embeddings model's weights
-//   .search/vectors-*.bin, sets-vectors-*.bin, effects-vectors-*.bin
-//                         every doodad, set and effect card embedded, so a request only embeds
+//   .search/vectors-*.bin, sets-vectors-*.bin, effects-vectors-*.bin,
+//   units-vectors-*.bin   every doodad, set, effect and unit card embedded, so a request only embeds
 //                         its Ask
 //   .search/hots-effects/ effects-vectors-*.bin for Heroes of the Storm's effects
 //
@@ -34,6 +35,10 @@ export const SEARCH_INDEX = {
     path.join(process.cwd(), ".search", "data", "effect-looks.json"),
   hotsEffectLooks: () =>
     path.join(process.cwd(), ".search", "data", "hots-effect-looks.json"),
+  unitLooks: () =>
+    path.join(process.cwd(), ".search", "data", "unit-looks.json"),
+  unitFacts: () =>
+    path.join(process.cwd(), ".search", "data", "unit-facts.json"),
   /** The Heroes of the Storm effects' vectors, apart from StarCraft II's of the same name. */
   hotsEffectVectors: () =>
     path.join(process.cwd(), ".search", "hots-effects"),

@@ -18,6 +18,31 @@ _Avoid_: smart gallery, AI gallery
 A Gallery whose search box only matches names and descriptions.
 _Avoid_: basic gallery, static gallery
 
+## Units
+
+**Unit**:
+An army unit, hero or structure a mapper can place and give to a player, from StarCraft II's melee,
+campaign or co-op data, known by its unit id. An id that is only a Form of another Unit is not a Unit
+of its own, but what a one-way change makes (a Baneling, a Lair) is. Eggs, cocoons, projectiles,
+destructibles, pickups and cutscene characters are not Units here, though the Editor calls them
+units too.
+_Avoid_: model, actor, character
+
+**Skin**:
+An alternate look the game defines for a Unit, which keeps the Unit's id and stats. A co-op
+commander's version with an id of its own is another Unit, however alike they look.
+_Avoid_: variant, variation, reskin
+
+**Form**:
+Another state the same Unit can change into and back from in play, with an id of its own: burrowed,
+sieged, lifted off, lowered.
+_Avoid_: mode, morph, state
+
+**Race**:
+Which side a Unit belongs to: Terran, Protoss, Zerg or Other. Infested and primal Units are Zerg;
+hybrids, Xel'Naga and critters are Other.
+_Avoid_: faction, side
+
 ## Searching
 
 **Ask**:
@@ -50,5 +75,5 @@ _Avoid_: cache, embeddings store
 
 **Kind**:
 A gallery's own category of item that a visitor can pick to keep a Ranked Search to (a set's
-room or exterior, an effect's burst or beam).
+room or exterior, an effect's burst or beam, a Unit's army, hero or structure).
 _Avoid_: type, category

@@ -15,6 +15,7 @@ export const MEDIA_FOLDERS = [
   "sets",
   "terrain",
   "tilesets",
+  "units",
 ] as const;
 
 export type MediaFolder = (typeof MEDIA_FOLDERS)[number];

@@ -30,6 +30,7 @@ const hookResult = (
   items: [],
   status: { kind: "ranked" },
   levels: new Map(),
+  hits: new Map(),
   weakCount: 0,
   showWeak: false,
   showWeaker: vi.fn(),

@@ -1,7 +1,7 @@
 // Uploads the site's media to its Blob store, and keeps media/manifest.json, the list of what the
 // store holds (docs/media-cdn.md):
 //
-//   pnpm upload-media [--dry-run] [--prune] [--verify] [--jobs N] [folder ...]
+//   pnpm upload-media [--dry-run] [--prune] [--verify] [--keep-list] [--jobs N] [folder ...]
 //
 // Each folder in lib/media.ts (default: all of them) is read from public/media/<folder>, the
 // git-ignored local copy, or from public/<folder> while the media is still checked in. A file is
@@ -12,6 +12,8 @@
 // A file in the manifest that is no longer on disk stays in the store and in the manifest unless
 // --prune, which deletes it from both. --dry-run says what would be sent or deleted and changes
 // nothing. --verify lists the store and checks it against the manifest, and sends nothing.
+// --keep-list leaves the store's manifest.json as it is, for a branch's new media: another branch may
+// have added files this checkout's manifest lacks. Upload again without it once the branch is merged.
 // --jobs is how many uploads run at once (default 16).
 //
 // The store's token is BLOB_READ_WRITE_TOKEN, which `vercel env pull` puts in .env.local.
@@ -36,6 +38,7 @@ const { values: options, positionals } = parseArgs({
     "dry-run": { type: "boolean" },
     prune: { type: "boolean" },
     verify: { type: "boolean" },
+    "keep-list": { type: "boolean" },
     jobs: { type: "string" },
   },
   allowPositionals: true,
@@ -188,7 +191,7 @@ if (options.verify) {
       }
     }
     saveManifest(files);
-    await withRetries("manifest.json", () =>
+    if (!options["keep-list"]) await withRetries("manifest.json", () =>
       put("manifest.json", readFileSync(MANIFEST), {
         access: "public",
         addRandomSuffix: false,

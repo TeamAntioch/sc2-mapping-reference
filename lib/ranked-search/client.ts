@@ -2,7 +2,7 @@
 // read, and how the answer is merged with the gallery's name matches. No server code: only the
 // answer's type comes from lib/ranked-search/ranked-search.
 
-import type { RankedAnswer } from "@/lib/ranked-search/ranked-search";
+import type { Filters, RankedAnswer } from "@/lib/ranked-search/ranked-search";
 
 /** Every gallery's Ranked Search route, as app/api names them. */
 export const SEARCH_ROUTES = {
@@ -10,6 +10,7 @@ export const SEARCH_ROUTES = {
   sets: "/api/set-search",
   effects: "/api/effect-search",
   hotsEffects: "/api/hots-effect-search",
+  units: "/api/unit-search",
 } as const;
 
 export type SearchRoute = (typeof SEARCH_ROUTES)[keyof typeof SEARCH_ROUTES];
@@ -44,11 +45,18 @@ export function readAnswer<Hit>(
     : { error: UNREADABLE };
 }
 
-/** The route's query for an Ask and the picked Kinds, which are sorted so their order doesn't matter. */
-export const searchQuery = (ask: string, kinds: readonly string[]): string => {
-  const kindParam = [...kinds].sort().join(",");
-  return `q=${encodeURIComponent(ask)}${kindParam ? `&kind=${kindParam}` : ""}`;
-};
+/** The route's query for an Ask, the picked Kinds and any other filters', which are sorted so their order doesn't matter. */
+export const searchQuery = (
+  ask: string,
+  kinds: readonly string[],
+  filters: Filters = {},
+): string =>
+  [
+    `q=${encodeURIComponent(ask)}`,
+    ...Object.entries({ kind: kinds, ...filters })
+      .filter(([, values]) => values.length)
+      .map(([name, values]) => `${name}=${[...values].sort().join(",")}`),
+  ].join("&");
 
 /**
  * Asks a gallery's search; an aborted Ask rejects, however far it got (an abort while the body is
@@ -72,10 +80,12 @@ export async function fetchRankedAnswer<Hit>(
   return answer;
 }
 
-export type Merged<T> = {
+export type Merged<T, Hit> = {
   readonly items: T[];
   /** Jev's grade for each item the search graded. */
   readonly levels: ReadonlyMap<T, number>;
+  /** The hit each item the search found was found by. */
+  readonly hits: ReadonlyMap<T, Hit>;
   /** How many graded matches were below minLevel, so aren't listed. */
   readonly weakCount: number;
 };
@@ -102,11 +112,12 @@ export function mergeRanked<T, Hit>({
   readonly byKey: ReadonlyMap<string, readonly T[]>;
   readonly hitKey: (hit: Hit) => string | undefined;
   readonly minLevel: number;
-}): Merged<T> {
+}): Merged<T, Hit> {
   const placed = new Set<T>(nameMatches);
   const seen = new Set<string>();
   const items = [...exact];
   const levels = new Map<T, number>();
+  const found = new Map<T, Hit>();
   let weakCount = 0;
   for (const hit of hits) {
     const key = hitKey(hit);
@@ -114,6 +125,7 @@ export function mergeRanked<T, Hit>({
     seen.add(key);
     const { level } = hit;
     for (const item of byKey.get(key) ?? []) {
+      found.set(item, hit);
       if (level !== undefined) levels.set(item, level);
       if (placed.has(item)) continue;
       // An unranked answer has no grades, so there is nothing to cut on.
@@ -125,5 +137,5 @@ export function mergeRanked<T, Hit>({
       items.push(item);
     }
   }
-  return { items, levels, weakCount };
+  return { items, levels, hits: found, weakCount };
 }
