@@ -13,7 +13,7 @@ export const HotsDoodadHint: React.FC = () => {
       &quot;sewer full of green sludge&quot; or &quot;punk civilians&quot;, and
       the doodads that fit best come first. These are Heroes of the Storm&apos;s
       doodad models, rendered outside the game from four sides; open one for
-      its variations. This is a first batch, with more to come.
+      its variations.
       <span className="mt-2 block">
         <button
           type="button"

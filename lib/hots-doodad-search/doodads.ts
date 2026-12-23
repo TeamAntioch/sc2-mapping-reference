@@ -1,6 +1,7 @@
 // Heroes of the Storm's doodad models as the site shows them: what each looks like, written from
-// renders of it (looks.json), and where its pictures are. An entry is a family: every model whose
-// name is the same less its _00, _01 number, which the Editor would call one doodad's variations.
+// renders of it (looks.json, a copy of @team-antioch/sc2-hots-doodads's data file), and where its
+// pictures are. An entry is a family: every model whose name is the same less its _00, _01 number,
+// which the Editor would call one doodad's variations.
 //
 // scripts/build-search-index.mjs and scripts/import-hots-doodads.mjs import this file as it is
 // (Node strips its types), so it imports only packages and its own JSON, never through the @/
@@ -24,6 +25,8 @@ export type HotsDoodadModel = {
 
 /** A family's look, in the StarCraft II doodads' own fields, with its models. */
 export type HotsDoodadLook = DoodadDescription & {
+  /** A plain title for it: its id is the game's file name. */
+  readonly name: string;
   /** What the picture doesn't show, or shows wrongly. */
   readonly problems?: readonly string[];
   readonly models: readonly HotsDoodadModel[];
@@ -31,15 +34,7 @@ export type HotsDoodadLook = DoodadDescription & {
 
 /** Every described family, by id (`storm_doodad_sczion_civilian`). */
 export const hotsDoodadLooks: Readonly<Record<string, HotsDoodadLook>> =
-  looks as Record<string, HotsDoodadLook>;
-
-/** A family's name: its id less the prefix every one has, in words (`Sczion Civilian`). */
-export const hotsDoodadName = (id: string): string =>
-  id
-    .replace(/^storm_doodad_/, "")
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+  looks.doodads as Record<string, HotsDoodadLook>;
 
 /** A model's picture in the media's hots-doodads folder, without an extension: `<family>/<model>`. */
 export const hotsDoodadPicture = (id: string, file: string): string =>
@@ -53,12 +48,12 @@ export function hotsDoodadSources(root: string): DoodadSearchSources {
     terrainObjects: {},
     doodads: Object.fromEntries(
       Object.entries(hotsDoodadLooks).map(([id, look]) => {
-        const { problems: _problems, models, ...description } = look;
+        const { name, problems: _problems, models, ...description } = look;
         const notes = models.flatMap(({ note }) => note ?? []);
         return [
           id,
           {
-            name: hotsDoodadName(id),
+            name,
             variations: models.length,
             // Card text beyond the look: what the variations are, as the Doodad Uses are listed.
             uses: notes.map((use) => ({ use, from: "variation" })),
@@ -90,7 +85,7 @@ export const publishedHotsDoodads = (): HotsDoodadSummary[] =>
   Object.entries(hotsDoodadLooks)
     .map(([id, look]) => ({
       id,
-      name: hotsDoodadName(id),
+      name: look.name,
       look: look.look,
       kind: look.kind,
       size: look.size,

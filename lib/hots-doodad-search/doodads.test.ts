@@ -9,7 +9,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   hotsDoodadLooks,
-  hotsDoodadName,
   hotsDoodadPicture,
   hotsDoodadSources,
   publishedHotsDoodads,
@@ -33,8 +32,8 @@ describe("the HotS doodads' looks", () => {
     expect(() => parseDoodadDescriptions(JSON.stringify(descriptions), "looks.json")).not.toThrow();
   });
 
-  it("hold only a description, problems and models", () => {
-    const allowed = new Set<string>([...DOODAD_DESCRIPTION_FIELDS, "problems", "models"]);
+  it("hold only a description, a name, problems and models", () => {
+    const allowed = new Set<string>([...DOODAD_DESCRIPTION_FIELDS, "name", "problems", "models"]);
     for (const [, look] of entries)
       expect(Object.keys(look).filter((field) => !allowed.has(field))).toEqual([]);
   });
@@ -51,8 +50,8 @@ describe("the HotS doodads' looks", () => {
 });
 
 describe("a HotS doodad", () => {
-  it("is named by its id's words", () => {
-    expect(hotsDoodadName("storm_doodad_sczion_civilian")).toBe("Sczion Civilian");
+  it("has a name of its own", () => {
+    for (const [, { name }] of entries) expect(name).toMatch(/^\S.{2,60}$/);
   });
 
   it("has a picture for each model, in its family's folder", () => {
@@ -63,9 +62,10 @@ describe("a HotS doodad", () => {
 
   it("is searched by its look and its variations' notes, and shown with its caveats", () => {
     const id = "storm_doodad_sczion_constructionvehicle";
-    const source = hotsDoodadSources("/").doodads[id];
-    expect(source.description).not.toHaveProperty("problems");
+    const { doodads } = hotsDoodadSources("/");
+    expect(doodads[id].description).not.toHaveProperty("problems");
     expect(publishedHotsDoodads().find((doodad) => doodad.id === id)?.problems).toHaveLength(1);
-    expect(hotsDoodadSources("/").doodads.storm_doodad_sczion_junkpile.uses?.map(({ use }) => use)).toContain("red brick");
+    const uses = doodads.storm_doodad_sczion_junkpile.uses?.map(({ use }) => use);
+    expect(uses).toContain("dirt mound with tyres and rebar");
   });
 });
