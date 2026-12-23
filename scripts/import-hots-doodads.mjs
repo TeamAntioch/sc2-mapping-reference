@@ -5,11 +5,12 @@
 // for every model in lib/hots-doodad-search/looks.json, into public/media/hots-doodads/ (the
 // git-ignored local copy, which `pnpm upload-media hots-doodads` sends):
 //
-//   <family>/<model>.jpg      the model from its four sides, 1024 px square
+//   <family>/<model>.jpg      the model from its four sides, 1536 px square
 //   <family>/<model>_tn.jpg   its best-lit side alone, 320 px square
 //
 // The renders folder is sc2-adjutant's (npm run thumbnails -- <model> --model <file.m3> --out <dir>):
-// <model>_00_a0.png to _a3.png, transparent. A model that can't be pictured that way (a ground
+// <model>_00_a0.png to _a3.png, transparent. Their edges are cut hard, with no smoothing, so they
+// must be drawn much bigger than they're shown: one drawn smaller than it's shown is reported. A model that can't be pictured that way (a ground
 // decal, which has no geometry, or a sky) has one <model>.png in the textures folder instead, made
 // from its texture; that one wins. The renders are dark, so they are lifted a little and set on
 // grey. The renders and textures themselves are never committed or uploaded.
@@ -26,7 +27,7 @@ if (!renders) throw new Error("Usage: node scripts/import-hots-doodads.mjs <rend
 
 const OUT = path.resolve(import.meta.dirname, "../public/media/hots-doodads");
 const BACKGROUND = "#7d8798";
-const SHEET = 1024;
+const SHEET = 1536;
 const THUMBNAIL = 320;
 const MARGIN = 0.05;
 const GAMMA = 1.6;
@@ -90,6 +91,9 @@ async function importModel(id, file) {
   if (!drawn.length) return `${name}: draws nothing`;
 
   mkdirSync(path.dirname(out), { recursive: true });
+  const shownAt = (sources.length === 1 ? SHEET : SHEET / 2) * (1 - 2 * MARGIN);
+  const drawnAt = Math.min(...drawn.map(({ box }) => Math.max(box.width, box.height)));
+  if (sources.length > 1 && drawnAt < shownAt) small.push(`${name} (${drawnAt} px)`);
   const best = drawn.reduce((a, b) => (b.light > a.light ? b : a));
   await jpeg(await square(best, THUMBNAIL), `${out}_tn.jpg`, 80);
   if (sources.length === 1) {
@@ -117,6 +121,7 @@ const queue = Object.entries(hotsDoodadLooks).flatMap(([id, { models }]) =>
 );
 const total = queue.length;
 const problems = [];
+const small = [];
 await Promise.all(
   Array.from({ length: Math.max(1, Math.floor(availableParallelism() / 2)) }, async () => {
     for (let next = queue.shift(); next; next = queue.shift()) {
@@ -126,6 +131,7 @@ await Promise.all(
   }),
 );
 console.log(`${total - problems.length} of ${total} models pictured in ${path.relative(process.cwd(), OUT)}`);
+if (small.length) console.warn(`Enlarged, so jagged; render these bigger: ${small.join(", ")}`);
 if (problems.length) {
   console.error(problems.join("\n"));
   process.exitCode = 1;

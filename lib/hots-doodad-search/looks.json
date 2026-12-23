@@ -332,7 +332,7 @@
     ]
   },
   "storm_doodad_sczion_canisterspawnsplat": {
-    "look": "round rusted metal floor pad with bolted plates and three clamps around a lit central socket",
+    "look": "round rusted metal floor pad with bolted plates and three arms around a central socket marked with a radiation symbol",
     "kind": "built",
     "size": "medium",
     "role": "decal",
@@ -670,7 +670,7 @@
     ]
   },
   "storm_doodad_sczion_junkpile": {
-    "look": "heaps and mounds of scrap metal, pipes, tyres and rubble, with loose pieces to scatter: a hose, a steel girder, a brick and a cinder block",
+    "look": "heaps and mounds of scrap metal, pipes, tyres and rubble, with loose pieces to scatter: a rebar rod, a steel girder, a brick and a cinder block",
     "kind": "built",
     "size": "medium",
     "role": "clutter",
@@ -696,15 +696,15 @@
       },
       {
         "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_02.m3",
-        "note": "small heap with a chain"
+        "note": "small heap with tyres, a wheel hub and bent rebar"
       },
       {
         "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_03.m3",
-        "note": "small heap with a vent grille"
+        "note": "small heap with corrugated sheet, a tyre and a brick"
       },
       {
         "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_04.m3",
-        "note": "ribbed hose"
+        "note": "rusty rebar rod"
       },
       {
         "file": "Assets/Doodads/storm_doodad_sczion_junkpile/storm_doodad_sczion_junkpile_05.m3",
@@ -908,7 +908,7 @@
     ]
   },
   "storm_doodad_sczion_sludgemonster": {
-    "look": "thin tentacled sludge creature rising upright from green ooze, its head a single eye among bricks and cinder blocks",
+    "look": "spiny worm or tentacle rearing up out of glowing green sludge, with bricks, cinder blocks and rebar stuck to its head like a hammer",
     "kind": "creature",
     "size": "large",
     "role": "prop",

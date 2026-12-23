@@ -205,9 +205,12 @@ look never names a hero, a place or a game. To add families:
    only pictures and words are published.
 2. Render each model with sc2-adjutant's
    `npm run thumbnails -- <model> --model <file.m3> --out <renders>`, its textures
-   beside it. Renders run several at a time sometimes come out with blocky
-   pieces missing: render those again on their own. A ground decal or a sky
-   doesn't render, so put its texture in a second folder as `<model>.png`.
+   beside it. Small models come out a few dozen pixels across, with hard edges, so
+   render each again at 2048 px with the viewer's `OrbitFitMargin` cut to fit how
+   much of the first render the model fills. Renders run several at a time
+   sometimes come out with blocky pieces missing: render those again on their
+   own. A ground decal or a sky doesn't render, so put its texture in a second
+   folder as `<model>.png`.
 3. Add the families to `looks.json`, written from the pictures at full size.
 4. `node scripts/import-hots-doodads.mjs <renders> [<textures>]` makes the
    pictures in `public/media/hots-doodads/` (git-ignored), then

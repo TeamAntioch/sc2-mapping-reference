@@ -87,8 +87,8 @@ export const HotsDoodadViewer: React.FC<{
             <img
               src={`${model.picture}.jpg`}
               alt={`${doodad.name}${doodad.models.length > 1 ? `, ${label(picked)}` : ""}`}
-              width={1024}
-              height={1024}
+              width={1536}
+              height={1536}
               className="mx-auto block aspect-square max-h-[70vh] w-auto max-w-full border border-sky-400/30 object-contain"
             />
             {doodad.models.length > 1 && (
