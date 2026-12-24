@@ -213,10 +213,15 @@ hero, a place or a game. To add families, or picture them again:
    or a sky doesn't render, so put its texture in a second folder as `<model>.png`.
 3. Write the looks from the pictures at full size, in the package, and move this
    site to its new version once it's published.
-4. `node scripts/import-hots-doodads.mjs [--missing] <renders> [<textures>]` makes
-   the pictures in `public/media/hots-doodads/` (git-ignored), then
+4. `node scripts/import-hots-doodads.mjs [--missing | --thumbnails] <renders>
+   [<textures>]` makes the pictures in `public/media/hots-doodads/` (git-ignored), then
    `pnpm upload-media hots-doodads` sends them. These pictures are only in the
    Blob store, not in `public/`. Commit `media/manifest.json`.
+5. Look at the new thumbnails. The renders are lit from behind, so the script shows
+   the side a model faces the camera on, not the brightest. Add one it gets wrong to
+   `scripts/hots-doodad-fronts.json`, by family or model: to `sides` with the side to
+   show (0 to 3), or to `noFront` if it looks alike all round. `--thumbnails` then
+   makes the `_tn.jpg` files again without the four-side pictures.
 
 **Search index.** `pnpm build-search-index` (run by `pnpm build`) runs
 `scripts/build-search-index.mjs`, which writes `.search/` (git-ignored), laid out as

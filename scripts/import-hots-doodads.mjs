@@ -1,12 +1,14 @@
 // Makes the HotS Doodads gallery's pictures from renders of the models:
 //
-//   node scripts/import-hots-doodads.mjs [--missing] <renders folder> [<textures folder>]
+//   node scripts/import-hots-doodads.mjs [--missing | --thumbnails] <renders folder> [<textures folder>]
 //
 // for every model in the looks, into public/media/hots-doodads/ (the git-ignored local copy, which
-// `pnpm upload-media hots-doodads` sends), or with --missing for those with no picture there yet:
+// `pnpm upload-media hots-doodads` sends), or with --missing for those with no picture there yet,
+// or with --thumbnails the _tn.jpg files alone:
 //
 //   <family>/<model>.jpg      the model from its four sides, 1536 px square
-//   <family>/<model>_tn.jpg   its best-lit side alone, of those that aren't edge-on, 320 px square
+//   <family>/<model>_tn.jpg   the side it faces the camera on, 320 px square, as hots-doodad-side.ts and its
+//                             list, hots-doodad-fronts.json, choose it
 //
 // The renders folder holds <model>_a0.webp to _a3.webp, one a side, cropped to the model and drawn on
 // RENDER_BACKGROUND: smoke, glass and glows only draw right on a plain colour, not cut out. A model
@@ -21,10 +23,16 @@ import path from "node:path";
 import sharp from "sharp";
 
 import { hotsDoodadPicture, publishedHotsDoodadLooks } from "../lib/hots-doodad-search/doodads.ts";
+import { thumbnailSide } from "./hots-doodad-side.ts";
 
 const missingOnly = process.argv.includes("--missing");
-const [renders, textures] = process.argv.slice(2).filter((argument) => argument !== "--missing");
-if (!renders) throw new Error("Usage: node scripts/import-hots-doodads.mjs [--missing] <renders folder> [<textures folder>]");
+const thumbnailsOnly = process.argv.includes("--thumbnails");
+const [renders, textures] = process.argv.slice(2).filter((argument) => !argument.startsWith("--"));
+if (!renders || (missingOnly && thumbnailsOnly)) {
+  throw new Error(
+    "Usage: node scripts/import-hots-doodads.mjs [--missing | --thumbnails] <renders folder> [<textures folder>]",
+  );
+}
 
 const OUT = path.resolve(import.meta.dirname, "../public/media/hots-doodads");
 const SHEET = 1536;
@@ -32,6 +40,9 @@ const THUMBNAIL = 320;
 const MARGIN = 0.05;
 const GAMMA = 1.6;
 const RENDER_BACKGROUND = [81, 92, 111];
+/** How bright a dark front is lifted to, and the most it is bent to get there: more turns blotchy. */
+const LIFTED = 26;
+const LIFT_LIMIT = 0.45;
 /** The render's background once lifted, from the lift itself: rounded any other way, it is a shade off
  * and each model sits in a faint box. */
 const BACKGROUND = await (async () => {
@@ -60,6 +71,19 @@ async function shown(file) {
   return count ? { file, width, height, light: light / count, filled } : undefined;
 }
 
+/** A side with its darks lifted and its background left alone: only what is darker than it changes. */
+async function lifted({ file, light, ...side }) {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const middle = RENDER_BACKGROUND[1];
+  const bend = Math.max(LIFT_LIMIT, Math.log(LIFTED / middle) / Math.log(Math.max(light, 3) / middle));
+  for (let at = 0; at < data.length; at++) {
+    const background = RENDER_BACKGROUND[at % 4];
+    if (background && data[at] < background) data[at] = Math.round(background * (data[at] / background) ** bend);
+  }
+  const { width, height } = info;
+  return { ...side, light, file: await sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer() };
+}
+
 /** A picture's part, lifted and fitted in a square of `size` on the background. */
 async function square({ file }, size) {
   const inner = Math.round(size * (1 - 2 * MARGIN));
@@ -77,7 +101,7 @@ async function square({ file }, size) {
 
 const jpeg = (input, file, quality) => sharp(input).jpeg({ quality, mozjpeg: true }).toFile(file);
 
-async function importModel(id, file) {
+async function importModel(id, natural, file) {
   const picture = hotsDoodadPicture(id, file);
   const name = path.basename(picture);
   const out = path.join(OUT, picture);
@@ -87,18 +111,17 @@ async function importModel(id, file) {
   const missing = sources.filter((source) => !existsSync(source));
   if (missing.length) return `${name}: no ${missing.map((source) => path.basename(source)).join(", ")}`;
   const sides = await Promise.all(sources.map(shown));
-  const drawn = sides.filter((side) => side !== undefined);
+  const drawn = sides.flatMap((side, angle) => (side ? [{ ...side, angle }] : []));
   if (!drawn.length) return `${name}: draws nothing`;
 
   mkdirSync(path.dirname(out), { recursive: true });
   const shownAt = (sources.length === 1 ? SHEET : SHEET / 2) * (1 - 2 * MARGIN);
   const drawnAt = Math.min(...drawn.map(({ width, height }) => Math.max(width, height)));
   if (sources.length > 1 && drawnAt < shownAt) small.push(`${name} (${drawnAt} px)`);
-  const fullest = Math.max(...drawn.map(({ filled }) => filled));
-  const best = drawn
-    .filter(({ filled }) => filled >= fullest / 2)
-    .reduce((a, b) => (b.light > a.light ? b : a));
-  await jpeg(await square(best, THUMBNAIL), `${out}_tn.jpg`, 80);
+  const { side: best, lift } =
+    sources.length === 1 ? { side: drawn[0], lift: false } : thumbnailSide(id, name, natural, drawn);
+  await jpeg(await square(lift ? await lifted(best) : best, THUMBNAIL), `${out}_tn.jpg`, 80);
+  if (thumbnailsOnly) return undefined;
   if (sources.length === 1) {
     await jpeg(await square(best, SHEET), `${out}.jpg`, 82);
     return undefined;
@@ -120,8 +143,8 @@ async function importModel(id, file) {
 }
 
 const queue = [...publishedHotsDoodadLooks()]
-  .flatMap(([id, { models }]) => models.map(({ file }) => [id, file]))
-  .filter(([id, file]) => !missingOnly || !existsSync(path.join(OUT, `${hotsDoodadPicture(id, file)}.jpg`)));
+  .flatMap(([id, { kind, models }]) => models.map(({ file }) => [id, kind === "natural", file]))
+  .filter(([id, , file]) => !missingOnly || !existsSync(path.join(OUT, `${hotsDoodadPicture(id, file)}.jpg`)));
 const total = queue.length;
 const problems = [];
 const small = [];
