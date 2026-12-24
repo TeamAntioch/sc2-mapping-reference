@@ -20,6 +20,7 @@ const nextConfig = {
     "@team-antioch/sc2-set-finder",
     "@team-antioch/sc2-effect-finder",
     "@team-antioch/sc2-hots-effects",
+    "@team-antioch/sc2-hots-doodads",
     "@huggingface/transformers",
     "onnxruntime-node",
     "sharp",
@@ -42,7 +43,11 @@ const nextConfig = {
       "./.search/hots-effects/*.bin",
       ...MODEL_FILES,
     ],
-    "/api/hots-doodad-search": ["./.search/hots-doodads/*.bin", ...MODEL_FILES],
+    "/api/hots-doodad-search": [
+      "./.search/data/hots-doodad-looks.json",
+      "./.search/hots-doodads/*.bin",
+      ...MODEL_FILES,
+    ],
   },
   // The media (pictures, clips, maps) is in the Blob store at MEDIA_ORIGIN, served at /media on
   // this site (docs/media-cdn.md). A fallback rewrite only applies when no file in public/
