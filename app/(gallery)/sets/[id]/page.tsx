@@ -85,7 +85,7 @@ const SetPage = async ({ params }: Props) => {
   }));
 
   return (
-    <article className="max-w-5xl">
+    <article className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
       <p className="mb-3 font-display text-xs uppercase tracking-[0.14em]">
         <a
           href="/sets"
