@@ -195,9 +195,8 @@ media and its entry in `media.json` are the first tour's, put back from git (`7b
 **HotS doodads.** Heroes of the Storm's `storm_doodad_*` models, one tile per
 Doodad Family (every model with the same name less its `_00` number): 2,014
 families, 6,037 of the game's 6,114 models. The other 77 have nothing to show. The
-looks in `lib/hots-doodad-search/looks.json` are a copy of the data file of
-sc2-asset-catalog's `@team-antioch/sc2-hots-doodads`: the fields of its doodad
-descriptions, a `name`, `problems` (what the picture gets wrong) and each model's
+looks come from sc2-asset-catalog's `@team-antioch/sc2-hots-doodads`: the fields of
+its doodad descriptions, a `name`, `problems` (what the picture gets wrong) and each model's
 path with a note on what sets it apart. As with the catalog, a look never names a
 hero, a place or a game. To add families, or picture them again:
 
@@ -212,8 +211,8 @@ hero, a place or a game. To add families, or picture them again:
    comes out with hard edges. Check the viewer's dark tones first: a build that
    resizes its window to a surface without sRGB draws them in bands. A ground decal
    or a sky doesn't render, so put its texture in a second folder as `<model>.png`.
-3. Write the looks from the pictures at full size, in the package, and copy its
-   data file here.
+3. Write the looks from the pictures at full size, in the package, and move this
+   site to its new version once it's published.
 4. `node scripts/import-hots-doodads.mjs [--missing | --thumbnails] <renders>
    [<textures>]` makes the pictures in `public/media/hots-doodads/` (git-ignored), then
    `pnpm upload-media hots-doodads` sends them. These pictures are only in the
@@ -230,7 +229,8 @@ hero, a place or a game. To add families, or picture them again:
 
 1. copies the shipped doodad descriptions, "Doodad Uses", set looks and effect looks out of
    [`@team-antioch/sc2-asset-catalog`](https://github.com/TeamAntioch/sc2-asset-catalog),
-   and the HotS effect looks out of `@team-antioch/sc2-hots-effects`;
+   the HotS effect looks out of `@team-antioch/sc2-hots-effects` and the HotS doodad
+   looks out of `@team-antioch/sc2-hots-doodads`;
 2. extracts the catalog's fields (names, packages, categories, tilesets) from
    SC2Mapster's SC2GameData, listing the gallery from the doodads in
    `media/manifest.json` so the catalog matches the pictures being served;

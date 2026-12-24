@@ -22,7 +22,7 @@ import path from "node:path";
 
 import sharp from "sharp";
 
-import { hotsDoodadLooks, hotsDoodadPicture } from "../lib/hots-doodad-search/doodads.ts";
+import { hotsDoodadPicture, publishedHotsDoodadLooks } from "../lib/hots-doodad-search/doodads.ts";
 import { thumbnailSide } from "./hots-doodad-side.ts";
 
 const missingOnly = process.argv.includes("--missing");
@@ -142,7 +142,7 @@ async function importModel(id, natural, file) {
   return undefined;
 }
 
-const queue = Object.entries(hotsDoodadLooks)
+const queue = [...publishedHotsDoodadLooks()]
   .flatMap(([id, { kind, models }]) => models.map(({ file }) => [id, kind === "natural", file]))
   .filter(([id, , file]) => !missingOnly || !existsSync(path.join(OUT, `${hotsDoodadPicture(id, file)}.jpg`)));
 const total = queue.length;

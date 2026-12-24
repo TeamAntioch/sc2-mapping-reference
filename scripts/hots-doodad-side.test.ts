@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hotsDoodadLooks, hotsDoodadPicture } from "@/lib/hots-doodad-search/doodads";
+import { hotsDoodadPicture, publishedHotsDoodadLooks } from "@/lib/hots-doodad-search/doodads";
 
 import fronts from "./hots-doodad-fronts.json";
 import { thumbnailSide } from "./hots-doodad-side";
@@ -43,7 +43,7 @@ describe("a HotS doodad's thumbnail side", () => {
 
 it("hots-doodad-fronts.json names only families and models there are, once each", () => {
   const known = new Set(
-    Object.entries(hotsDoodadLooks).flatMap(([id, { models }]) => [
+    [...publishedHotsDoodadLooks()].flatMap(([id, { models }]) => [
       id,
       ...models.map(({ file }) => hotsDoodadPicture(id, file).replace(/^.*\//, "")),
     ]),

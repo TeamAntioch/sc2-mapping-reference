@@ -1,53 +1,43 @@
 // Heroes of the Storm's doodad models as the site shows them: what each looks like, written from
-// renders of it (looks.json, a copy of @team-antioch/sc2-hots-doodads's data file), and where its
-// pictures are. An entry is a family: every model whose name is the same less its _00, _01 number,
+// renders of it (@team-antioch/sc2-hots-doodads), and where its pictures are. The pages read the looks
+// from the package when they are built; the search reads their copy in .search/. An entry is a family: every model whose name is the same less its _00, _01 number,
 // which the Editor would call one doodad's variations.
 //
 // scripts/build-search-index.mjs and scripts/import-hots-doodads.mjs import this file as it is
-// (Node strips its types), so it imports only packages and its own JSON, never through the @/
-// alias, which plain Node can't resolve.
+// (Node strips its types), so it imports only packages, never through the @/ alias, which plain
+// Node can't resolve.
 
 import type { DoodadSearchSources } from "@team-antioch/sc2-asset-catalog/catalog/doodad-search.js";
-import type { DoodadDescription } from "@team-antioch/sc2-asset-catalog/catalog/doodad-catalog.js";
-
-import looks from "./looks.json" with { type: "json" };
+import {
+  type HotsDoodadLook,
+  type HotsDoodadModel,
+  readHotsDoodadLooks,
+} from "@team-antioch/sc2-hots-doodads";
 
 /** Where this site serves the pictures (mediaFolderUrl("hots-doodads") in lib/media.ts, written out
  * because this file can't import it). */
 export const HOTS_DOODAD_MEDIA_BASE = "/media/hots-doodads";
 
-export type HotsDoodadModel = {
-  /** The model's path in Heroes of the Storm's data. */
-  readonly file: string;
-  /** What sets it apart from the family's others. */
-  readonly note?: string;
-};
-
-/** A family's look, in the StarCraft II doodads' own fields, with its models. */
-export type HotsDoodadLook = DoodadDescription & {
-  /** A plain title for it: its id is the game's file name. */
-  readonly name: string;
-  /** What the picture doesn't show, or shows wrongly. */
-  readonly problems?: readonly string[];
-  readonly models: readonly HotsDoodadModel[];
-};
-
-/** Every described family, by id (`storm_doodad_sczion_civilian`). */
-export const hotsDoodadLooks: Readonly<Record<string, HotsDoodadLook>> =
-  looks.doodads as Record<string, HotsDoodadLook>;
+let looks: ReadonlyMap<string, HotsDoodadLook> | undefined;
+/** Every published family's look, by id (`storm_doodad_sczion_civilian`), from the package. */
+export const publishedHotsDoodadLooks = (): ReadonlyMap<string, HotsDoodadLook> =>
+  (looks ??= readHotsDoodadLooks());
 
 /** A model's picture in the media's hots-doodads folder, without an extension: `<family>/<model>`. */
 export const hotsDoodadPicture = (id: string, file: string): string =>
   `${id}/${file.replace(/^.*\//, "").replace(/\.m3$/i, "")}`;
 
-/** The families as the Doodad Finder's sources, so its cards, keyword search and Jev wording are the
+/** The families of `looks` as the Doodad Finder's sources, so its cards, keyword search and Jev wording are the
  * StarCraft II doodads'. */
-export function hotsDoodadSources(root: string): DoodadSearchSources {
+export function hotsDoodadSources(
+  root: string,
+  looks: ReadonlyMap<string, HotsDoodadLook>,
+): DoodadSearchSources {
   return {
     root,
     terrainObjects: {},
     doodads: Object.fromEntries(
-      Object.entries(hotsDoodadLooks).map(([id, look]) => {
+      [...looks].map(([id, look]) => {
         const { name, problems: _problems, models, ...description } = look;
         const notes = models.flatMap(({ note }) => note ?? []);
         return [
@@ -82,7 +72,7 @@ export type HotsDoodadSummary = {
 
 /** Every published family, by name, as the page shows it. */
 export const publishedHotsDoodads = (): HotsDoodadSummary[] =>
-  Object.entries(hotsDoodadLooks)
+  [...publishedHotsDoodadLooks()]
     .map(([id, look]) => ({
       id,
       name: look.name,
