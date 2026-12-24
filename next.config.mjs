@@ -42,6 +42,7 @@ const nextConfig = {
       "./.search/hots-effects/*.bin",
       ...MODEL_FILES,
     ],
+    "/api/hots-doodad-search": ["./.search/hots-doodads/*.bin", ...MODEL_FILES],
   },
   // The media (pictures, clips, maps) is in the Blob store at MEDIA_ORIGIN, served at /media on
   // this site (docs/media-cdn.md). A fallback rewrite only applies when no file in public/

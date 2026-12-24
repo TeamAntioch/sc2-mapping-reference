@@ -50,6 +50,10 @@ Live site: see the repository's "About" link. Source:
   unchanged and filmed there the same way. Its "How do I use these?" dialog says how
   to get one into a map: extracting the `.m3` and its textures, importing them, and
   making a Model and an actor.
+- **Heroes of the Storm's doodads.** The HotS Doodads page shows 6,037 of Heroes of
+  the Storm's doodad models, one tile for each of 2,014 families, searched in plain
+  words as the doodads are. Opening one shows each variation rendered from four sides, what
+  its picture gets wrong, and its model path to copy. `#<id>` links to an opened one.
 - **Doodad palette.** Collect doodads in a side panel while you browse, so you
   have a shortlist to build from. It is also kept in `localStorage`.
 - A sci-fi console look, built with Tailwind CSS.
@@ -188,6 +192,33 @@ node scripts/import-effects.mjs --out public/hots-effects --clips-only --merge \
 `Storm_FX_Guldan_Base_DemonicCircle_Cast_B` draws nothing in either fast-move recording, so its
 media and its entry in `media.json` are the first tour's, put back from git (`7ba0566d`).
 
+**HotS doodads.** Heroes of the Storm's `storm_doodad_*` models, one tile per
+Doodad Family (every model with the same name less its `_00` number): 2,014
+families, 6,037 of the game's 6,114 models. The other 77 have nothing to show. The
+looks in `lib/hots-doodad-search/looks.json` are a copy of the data file of
+sc2-asset-catalog's `@team-antioch/sc2-hots-doodads`: the fields of its doodad
+descriptions, a `name`, `problems` (what the picture gets wrong) and each model's
+path with a note on what sets it apart. As with the catalog, a look never names a
+hero, a place or a game. To add families, or picture them again:
+
+1. Extract the models and the textures they name from HotS's storage, into a
+   folder outside every repo. The files are Blizzard's and are never committed:
+   only pictures and words are published.
+2. Render each model from four sides in the
+   [WhiteoutFlakes](https://github.com/FernandoS27/WhiteoutFlakes) viewer, its
+   textures beside it, on the plain colour the import script names, as
+   `<model>_a0.webp` to `_a3.webp` cropped to the model. Render at 2048 px with the
+   viewer's `OrbitFitMargin` cut until the model fills the frame, or a small one
+   comes out with hard edges. Check the viewer's dark tones first: a build that
+   resizes its window to a surface without sRGB draws them in bands. A ground decal
+   or a sky doesn't render, so put its texture in a second folder as `<model>.png`.
+3. Write the looks from the pictures at full size, in the package, and copy its
+   data file here.
+4. `node scripts/import-hots-doodads.mjs [--missing] <renders> [<textures>]` makes
+   the pictures in `public/media/hots-doodads/` (git-ignored), then
+   `pnpm upload-media hots-doodads` sends them. These pictures are only in the
+   Blob store, not in `public/`. Commit `media/manifest.json`.
+
 **Search index.** `pnpm build-search-index` (run by `pnpm build`) runs
 `scripts/build-search-index.mjs`, which writes `.search/` (git-ignored), laid out as
 `lib/search-index/layout.ts` says:
@@ -201,8 +232,8 @@ media and its entry in `media.json` are the first tour's, put back from git (`7b
 3. downloads the gte-small embeddings model;
 4. embeds every doodad, set and effect card (StarCraft II's and HotS's), so a
    request only has to embed its own ask. It stops if the manifest has no
-   pictures for a set in `sets/`, or no picture for an effect in `effects/` or
-   `hots-effects/`.
+   pictures for a set in `sets/`, no picture for an effect in `effects/` or
+   `hots-effects/`, or is missing one of a HotS doodad's in `hots-doodads/`.
 
 At run time `GET /api/doodad-search?q=<ask>` reads only `.search/`. It narrows
 candidates by keyword and embeddings
@@ -215,7 +246,9 @@ cut to the best 24; `&kind=room,exterior` keeps only those kinds.
 `GET /api/effect-search?q=<ask>` does it for effects with
 [`@team-antioch/sc2-effect-finder`](https://github.com/TeamAntioch/sc2-asset-catalog),
 cut to the best 30, with `&kind=burst,beam`, and
-`GET /api/hots-effect-search?q=<ask>` the same for the HotS effects. The routes
+`GET /api/hots-effect-search?q=<ask>` the same for the HotS effects.
+`GET /api/hots-doodad-search?q=<ask>` searches the HotS doodads as
+`/api/doodad-search` does StarCraft II's. The routes
 translate asks in other languages first (with `VERCEL_API_GATEWAY_KEY`), and
 share one per-IP rate limit and one daily Jev budget. `?warm` loads any
 search without asking anything. `next.config.mjs` ships each route's part of

@@ -10,6 +10,7 @@ export const MEDIA_FOLDERS = [
   "cliffs",
   "doodads",
   "effects",
+  "hots-doodads",
   "hots-effects",
   "maps",
   "sets",

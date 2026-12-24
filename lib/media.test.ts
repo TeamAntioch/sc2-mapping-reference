@@ -4,6 +4,7 @@ import {
   EFFECT_MEDIA_BASE,
   HOTS_EFFECT_MEDIA_BASE,
 } from "@/lib/effect-search/effects";
+import { HOTS_DOODAD_MEDIA_BASE } from "@/lib/hots-doodad-search/doodads";
 import { mediaFolderUrl, mediaUrl } from "@/lib/media";
 import { SET_PICTURES_BASE } from "@/lib/set-search/sets";
 
@@ -20,6 +21,7 @@ describe("the searches' media bases", () => {
   it("are the media folders' URLs", () => {
     expect(EFFECT_MEDIA_BASE).toBe(mediaFolderUrl("effects"));
     expect(HOTS_EFFECT_MEDIA_BASE).toBe(mediaFolderUrl("hots-effects"));
+    expect(HOTS_DOODAD_MEDIA_BASE).toBe(mediaFolderUrl("hots-doodads"));
     expect(SET_PICTURES_BASE).toBe(mediaFolderUrl("sets"));
   });
 });
