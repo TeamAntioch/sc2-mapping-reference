@@ -1,12 +1,14 @@
 // The Heroes of the Storm doodads' Ranked Search, behind /api/hots-doodad-search: the Doodad
-// Finder, as /api/doodad-search runs it, over this site's looks of them (doodads.ts) instead of
-// StarCraft II's catalog, with their vectors in a folder of their own in .search/.
+// Finder, as /api/doodad-search runs it, over their looks (the copy of
+// @team-antioch/sc2-hots-doodads's in .search/data) instead of StarCraft II's catalog, with their
+// vectors in a folder of their own in .search/.
 
 import {
   openFinder,
   vectorCacheFile,
 } from "@team-antioch/sc2-doodad-finder/finder.js";
 import { jevRanker } from "@team-antioch/sc2-doodad-finder/jev-ranker.js";
+import { readHotsDoodadLooks } from "@team-antioch/sc2-hots-doodads";
 
 import { openFinderKit } from "@/lib/ranked-search/finder-kit";
 import {
@@ -28,7 +30,10 @@ export const HOTS_DOODAD_SEARCH = rankedSearch({
     const dir = SEARCH_INDEX.hotsDoodadVectors();
     const { embedder, translation, jevKey } = await openFinderKit();
     const finder = await openFinder({
-      load: async () => hotsDoodadSources(dir),
+      load: async () => hotsDoodadSources(
+          dir,
+          readHotsDoodadLooks(SEARCH_INDEX.hotsDoodadLooks()),
+        ),
       embedder,
       cacheFile: vectorCacheFile(embedder.model, dir),
       ...translation,

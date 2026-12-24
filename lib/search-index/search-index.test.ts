@@ -38,6 +38,7 @@ const READS: Record<string, readonly string[]> = {
   ],
   "/api/hots-doodad-search": [
     inside(SEARCH_INDEX.models()),
+    SEARCH_INDEX.hotsDoodadLooks(),
     vectorCacheFile(FINDER_MODEL, SEARCH_INDEX.hotsDoodadVectors()),
   ],
 };

@@ -35,6 +35,8 @@ export const SEARCH_INDEX = {
     path.join(process.cwd(), ".search", "data", "effect-looks.json"),
   hotsEffectLooks: () =>
     path.join(process.cwd(), ".search", "data", "hots-effect-looks.json"),
+  hotsDoodadLooks: () =>
+    path.join(process.cwd(), ".search", "data", "hots-doodad-looks.json"),
   /** The Heroes of the Storm effects' vectors, apart from StarCraft II's of the same name. */
   hotsEffectVectors: () =>
     path.join(process.cwd(), ".search", "hots-effects"),

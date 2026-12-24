@@ -27,6 +27,7 @@ import {
   HOTS_EFFECT_LOOKS_PATH,
   readHotsEffectLooks,
 } from "@team-antioch/sc2-hots-effects";
+import { HOTS_DOODAD_LOOKS_PATH, readHotsDoodadLooks } from "@team-antioch/sc2-hots-doodads";
 import { localEmbedder } from "@team-antioch/sc2-doodad-finder/embedder.js";
 import {
   openFinder,
@@ -45,7 +46,6 @@ import {
 
 import { effectMediaPath } from "../lib/effect-search/effects.ts";
 import {
-  hotsDoodadLooks,
   hotsDoodadPicture,
   hotsDoodadSources,
 } from "../lib/hots-doodad-search/doodads.ts";
@@ -79,6 +79,7 @@ cpSync(DOODAD_USES_DIR, SEARCH_INDEX.doodadUses(), { recursive: true });
 cpSync(SET_LOOKS_PATH, SEARCH_INDEX.setLooks());
 cpSync(EFFECT_LOOKS_PATH, SEARCH_INDEX.effectLooks());
 cpSync(HOTS_EFFECT_LOOKS_PATH, SEARCH_INDEX.hotsEffectLooks());
+cpSync(HOTS_DOODAD_LOOKS_PATH, SEARCH_INDEX.hotsDoodadLooks());
 
 // What the media's Blob store holds (docs/media-cdn.md): scripts/upload-media.mjs keeps the list.
 const manifestText = readFileSync(path.join(root, "media/manifest.json"), "utf8");
@@ -169,7 +170,8 @@ for (const { label, looks, folder, vectorsDir } of [
 
 // Heroes of the Storm's doodads, whose looks are this site's own (lib/hots-doodad-search): every
 // model of every family must have its picture and thumbnail in the media's hots-doodads folder.
-const hotsDoodadPicturesMissing = Object.entries(hotsDoodadLooks).flatMap(([id, { models }]) =>
+const hotsDoodadLooks = readHotsDoodadLooks(SEARCH_INDEX.hotsDoodadLooks());
+const hotsDoodadPicturesMissing = [...hotsDoodadLooks].flatMap(([id, { models }]) =>
   models
     .flatMap(({ file }) => [".jpg", "_tn.jpg"].map((end) => hotsDoodadPicture(id, file) + end))
     .filter((picture) => !media.has(`hots-doodads/${picture}`)),
@@ -180,7 +182,7 @@ if (hotsDoodadPicturesMissing.length)
   );
 const hotsDoodadDir = SEARCH_INDEX.hotsDoodadVectors();
 const hotsDoodadFinder = await openFinder({
-  load: async () => hotsDoodadSources(hotsDoodadDir),
+  load: async () => hotsDoodadSources(hotsDoodadDir, hotsDoodadLooks),
   embedder,
   cacheFile: vectorCacheFile(embedder.model, hotsDoodadDir),
 });
