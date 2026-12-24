@@ -211,6 +211,10 @@ hero, a place or a game. To add families, or picture them again:
    comes out with hard edges. Check the viewer's dark tones first: a build that
    resizes its window to a surface without sRGB draws them in bands. A ground decal
    or a sky doesn't render, so put its texture in a second folder as `<model>.png`.
+   The viewer aims at the box around everything a model ever does, so a bird that
+   flies off comes out as a speck. In a copy of the model, give the model's box
+   (`MODL`) the values of the box of the clip you shoot (`SEQS`). If a model shows
+   nothing, try its other clips (`--list-clips`) and moments.
 3. Write the looks from the pictures at full size, in the package, and move this
    site to its new version once it's published.
 4. `node scripts/import-hots-doodads.mjs [--missing | --thumbnails] <renders>

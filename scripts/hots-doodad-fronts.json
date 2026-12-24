@@ -1042,16 +1042,13 @@
     "storm_doodad_hvh1lane_jungle_gg": 1,
     "storm_doodad_hvh_rubble": 1,
     "storm_doodad_kingscrest_barrellarge": 2,
-    "storm_doodad_kingscrest_bird_flyaway": 2,
     "storm_doodad_kingscrest_cannon": 2,
+    "storm_doodad_kingscrest_fish_single_00": 2,
     "storm_doodad_kingscrest_floormat": 0,
     "storm_doodad_kingscrest_floormat_02": 2,
     "storm_doodad_kingscrest_fountain": 2,
     "storm_doodad_kingscrest_gardenerscene": 1,
     "storm_doodad_kingscrest_gardens_gnome": 2,
-    "storm_doodad_kingscrest_raven": 2,
-    "storm_doodad_kingscrest_raven_flyaway": 2,
-    "storm_doodad_kingscrest_seagull_flyaway": 2,
     "storm_doodad_kingscrest_soilsack": 0,
     "storm_doodad_kingscrest_wagon": 1,
     "storm_doodad_kingscrest_wagon_00": 2,
@@ -1061,7 +1058,6 @@
     "storm_doodad_luxcrypt_spider": 2,
     "storm_doodad_luxcrypt_spider_03": 3,
     "storm_doodad_luxcrypt_stoneblocks": 2,
-    "storm_doodad_luxoria_falcon_flyaway": 2,
     "storm_doodad_luxoria_fence_snake_00": 0,
     "storm_doodad_luxoria_fence_snake_01": 0,
     "storm_doodad_luxoria_fence_snake_04": 1,
@@ -1145,6 +1141,6 @@
     "storm_doodad_wintercrest_minekit_23": 1,
     "storm_doodad_wintercrest_minekit_38": 1,
     "storm_doodad_wintercrest_pumpkins": 1,
-    "storm_doodad_wintercrest_raven": 2
+    "storm_doodad_winterveil2015_santavictory": 0
   }
 }
