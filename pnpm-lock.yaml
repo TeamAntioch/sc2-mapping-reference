@@ -930,7 +930,7 @@ packages:
     resolution: {integrity: sha512-FAV37Tlx9wBiT/hkfgVD0Q6CWsP2oUX3lf28nrfjW8+ksILjnpuFulUqWDfNR4/ZiEHHDRBX8DUTzD1Rys687A==}
 
   '@team-antioch/sc2-asset-catalog@file:vendor/team-antioch-sc2-asset-catalog-0.8.1.tgz':
-    resolution: {integrity: sha512-EAW6AvtS9SDZXg5kpcd2co7LBWK29fNzdKwOy8EcnRPtoS7KgJBZfZ+u8MPqvaIRhhtyp3t2xh4faIlYKASkOw==, tarball: file:vendor/team-antioch-sc2-asset-catalog-0.8.1.tgz}
+    resolution: {integrity: sha512-Oihn1q+nvN8kvk9jzj4nrmo1oBLI8UqQoCiUlOBoUteI53gJ6RLosYTb7ZvWlJXjfhV5qUlhtj3AZdUTJjU2ig==, tarball: file:vendor/team-antioch-sc2-asset-catalog-0.8.1.tgz}
     version: 0.8.1
     engines: {node: '>=22.18'}
     hasBin: true

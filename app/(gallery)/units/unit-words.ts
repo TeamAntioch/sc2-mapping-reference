@@ -25,11 +25,12 @@ const HOME_NAMES: Readonly<Record<string, string>> = {
   "campaigns/swarm.sc2campaign": "Heart of the Swarm campaign",
   "campaigns/void.sc2campaign": "Legacy of the Void campaign",
   "mods/novastoryassets.sc2mod": "Nova Covert Ops",
-  "mods/starcoop/starcoop.sc2mod": "Co-op Missions",
 };
+/** The co-op mod, and the packages some of its commanders have of their own. */
+const COOP = /^mods\/starcoop\//;
 /** Where a Unit comes from, as its page and tile say it. */
 export const homeText = (home: string): string =>
-  MELEE.test(home) ? "Melee" : (HOME_NAMES[home] ?? home);
+  MELEE.test(home) ? "Melee" : COOP.test(home) ? "Co-op Missions" : (HOME_NAMES[home] ?? home);
 
 /** A look as the gallery's tile shows it. */
 export type TileLook = {
