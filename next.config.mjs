@@ -20,6 +20,7 @@ const nextConfig = {
     "@team-antioch/sc2-set-finder",
     "@team-antioch/sc2-effect-finder",
     "@team-antioch/sc2-hots-effects",
+    "@team-antioch/sc2-unit-finder",
     "@team-antioch/sc2-hots-doodads",
     "@huggingface/transformers",
     "onnxruntime-node",
@@ -41,6 +42,11 @@ const nextConfig = {
     "/api/hots-effect-search": [
       "./.search/data/hots-effect-looks.json",
       "./.search/hots-effects/*.bin",
+      ...MODEL_FILES,
+    ],
+    "/api/unit-search": [
+      "./.search/data/unit-*.json",
+      "./.search/units-vectors-*.bin",
       ...MODEL_FILES,
     ],
     "/api/hots-doodad-search": [

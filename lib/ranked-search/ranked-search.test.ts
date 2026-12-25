@@ -258,6 +258,34 @@ describe("rankedSearch", () => {
     expect(ranker.requests[0]).toMatchObject({ tags });
   });
 
+  it("pins each other filter picked as its own tag, and answers with each item's best card", async () => {
+    const { finder, asked } = fakeFinder(["a1", "b1", "a2"]);
+    const ranker = fakeRanker(async () => ranking({ a1: 1, b1: 2, a2: 3 }));
+    const { budget } = fakeBudget();
+    const byItem = rankedSearch({
+      label: "test-search",
+      kinds: ["room", "exterior"] as const,
+      filters: { race: ["zerg", "terran"] },
+      collapse: (found) =>
+        found.filter(
+          ({ card }, i) => found.findIndex((each) => each.card.id[0] === card.id[0]) === i,
+        ),
+      open: async () => ({ finder, ranker }),
+      toHit: ({ id }) => ({ id }),
+    });
+
+    const answer = await byItem.search("a crate", ["room"], budget, { race: ["zerg"] });
+
+    expect(asked[0]?.tags).toEqual([
+      { facet: "kind", value: "room", pinned: true },
+      { facet: "race", value: "zerg", pinned: true },
+    ]);
+    expect(answer.hits).toEqual([
+      { id: "a2", level: 3 },
+      { id: "b1", level: 2 },
+    ]);
+  });
+
   it("trims the Ask and cuts it to the longest taken", async () => {
     const { finder, asked } = fakeFinder([]);
     const { budget } = fakeBudget();

@@ -168,6 +168,12 @@ describe("searchQuery", () => {
       "q=bar&kind=exterior,room",
     );
   });
+
+  it("adds the other filters picked, each under its name", () => {
+    expect(searchQuery("bar", ["hero"], { race: ["zerg", "other"], size: [] })).toBe(
+      "q=bar&kind=hero&race=other,zerg",
+    );
+  });
 });
 
 describe("fetchRankedAnswer", () => {
