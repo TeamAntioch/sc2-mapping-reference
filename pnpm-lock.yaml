@@ -927,7 +927,7 @@ packages:
     resolution: {integrity: sha512-FAV37Tlx9wBiT/hkfgVD0Q6CWsP2oUX3lf28nrfjW8+ksILjnpuFulUqWDfNR4/ZiEHHDRBX8DUTzD1Rys687A==}
 
   '@team-antioch/sc2-asset-catalog@file:vendor/team-antioch-sc2-asset-catalog-0.7.0.tgz':
-    resolution: {integrity: sha512-Xjt/Zvi/wTO6AHi/Uo74n6lFE2Jk/OSS5FTyJTWKBM4sk536DMfC6xVc6e2h4i/xbmf+DPfTTCiYoNTlcKHbhg==, tarball: file:vendor/team-antioch-sc2-asset-catalog-0.7.0.tgz}
+    resolution: {integrity: sha512-IuioaAki8DqcewPqBEWnt3vQteZYHe7ytenTQzkA84Y5qgscxQZXhlI4LmR+WYon63tUVxyHG+PM4GhAvgc/Ng==, tarball: file:vendor/team-antioch-sc2-asset-catalog-0.7.0.tgz}
     version: 0.7.0
     engines: {node: '>=22.18'}
     hasBin: true
@@ -955,7 +955,7 @@ packages:
     hasBin: true
 
   '@team-antioch/sc2-unit-finder@file:vendor/team-antioch-sc2-unit-finder-0.7.0.tgz':
-    resolution: {integrity: sha512-gy4XWzxrC50G2UnAzgrfARn8riPULl5UaqHYFvplOppZx2BDcmCQ/kOg2bGayUn45aM0bD6XzrHW4flGQ4EYKQ==, tarball: file:vendor/team-antioch-sc2-unit-finder-0.7.0.tgz}
+    resolution: {integrity: sha512-UbHHj4WGSPydK6h3aVfhoquZJa5wo+niUJNTC609XE/tazezWF2lYhoc83zl99ZtV5qM09kuee0ok1NOYk55uA==, tarball: file:vendor/team-antioch-sc2-unit-finder-0.7.0.tgz}
     version: 0.7.0
     engines: {node: '>=22.18'}
 

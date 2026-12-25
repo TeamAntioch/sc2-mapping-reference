@@ -232,9 +232,9 @@ export const UnitLooks: React.FC<{ unit: ShownUnit }> = ({ unit }) => {
         <p className="text-sm leading-relaxed text-slate-300">{look.look}</p>
         <dl className="space-y-2.5">
           <Fact label="Attacks">{attackText(facts)}</Fact>
-          {facts.kind !== "structure" || facts.moves === "air" ? (
-            <Fact label="Moves">{facts.moves === "air" ? "In the air" : "On the ground"}</Fact>
-          ) : null}
+          <Fact label="Moves">
+            {facts.immobile ? "It can't move" : facts.moves === "air" ? "In the air" : "On the ground"}
+          </Fact>
           {facts.traits.length > 0 && <Fact label="Traits">{facts.traits.join(", ")}</Fact>}
           {facts.abilities.length > 0 && <Fact label="Abilities">{facts.abilities.join(", ")}</Fact>}
           <Fact label="Size">{look.size}, next to a Marine</Fact>

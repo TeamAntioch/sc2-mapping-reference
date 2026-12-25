@@ -11,6 +11,7 @@ const facts = (unit: string, more: Partial<UnitFacts> = {}): UnitFacts => ({
   kind: "army",
   race: "terran",
   moves: "ground",
+  immobile: false,
   attacks: [],
   traits: [],
   abilities: [],
