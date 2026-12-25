@@ -20,7 +20,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? {
         title: `${unit.name} · Units · StarCraft 2 Mapping Reference`,
         description: unit.looks[0]!.look.look,
-        robots: { index: false },
       }
     : {};
 }

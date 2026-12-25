@@ -10,12 +10,23 @@ import {
   publishedEffects,
   publishedHotsEffects,
 } from "@/lib/effect-search/effects";
+import { publishedHotsDoodads } from "@/lib/hots-doodad-search/doodads";
 import { publishedSets } from "@/lib/set-search/sets";
+import { UNIT_THUMBNAIL, unitMediaUrl } from "@/lib/unit-search/media";
+import { publishedUnit, publishedUnits } from "@/lib/unit-search/units";
 
 const sets = publishedSets();
 const firstSetPicture = sets[0].pictures[0] ?? sets[0].views[0];
 const effects = publishedEffects();
 const hotsEffects = publishedHotsEffects();
+const hotsDoodads = publishedHotsDoodads();
+/** The family on the home page's card. */
+const hotsDoodadCard =
+  hotsDoodads.find(({ id }) => id === "storm_doodad_sczion_civilian") ??
+  hotsDoodads[0];
+const units = publishedUnits();
+/** The Unit on the home page's card. */
+const unitCard = publishedUnit("SiegeTank") ?? units[0];
 
 const sections: {
   name: string;
@@ -44,6 +55,12 @@ const sections: {
     name: "Effects",
     count: effects.length,
     url: "/effects",
+  },
+  {
+    imageUrl: `${hotsDoodadCard.models[0].picture}_tn.jpg`,
+    name: "HotS Doodads",
+    count: hotsDoodads.length,
+    url: "/hots-doodads",
   },
   {
     imageUrl: hotsEffects[0].picture.url,
@@ -79,6 +96,12 @@ const sections: {
     count: sets.length,
     url: "/sets",
   },
+  {
+    imageUrl: unitMediaUrl(unitCard.looks[0].media, UNIT_THUMBNAIL),
+    name: "Units",
+    count: units.length,
+    url: "/units",
+  },
 ];
 
 export default function Home() {
@@ -92,10 +115,11 @@ export default function Home() {
           Mapping Reference
         </h1>
         <p className="mt-3 max-w-xl text-slate-400">
-          Browse every cliff, doodad, effect and tileset, terrain scenes and
-          sample maps to download, the campaign&apos;s cutscene sets and Heroes
-          of the Storm&apos;s effects, and search doodads, sets and effects in
-          plain words.
+          Browse every cliff, doodad, effect and tileset, the game&apos;s units
+          in their skins, terrain scenes and sample maps to download, the
+          campaign&apos;s cutscene sets and Heroes of the Storm&apos;s doodads
+          and effects, and search units, doodads, sets and effects in plain
+          words.
         </p>
         <div className="mt-6 h-px max-w-md bg-linear-to-r from-cyan-400/70 to-transparent" />
       </header>

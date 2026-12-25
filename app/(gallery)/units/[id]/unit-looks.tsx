@@ -139,7 +139,7 @@ export const UnitLooks: React.FC<{ unit: ShownUnit }> = ({ unit }) => {
   };
 
   const { look, facts } = shown;
-  const file = (name: string) => unitMediaUrl(shown.key, name);
+  const file = (name: string) => unitMediaUrl(shown.media, name);
   const title = [unit.name, ...(forms.length > 1 ? [shown.formLabel] : []), ...(shown.skin ? [shown.skinLabel] : [])].join(", ");
   return (
     <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

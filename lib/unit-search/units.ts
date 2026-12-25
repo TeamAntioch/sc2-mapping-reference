@@ -10,6 +10,7 @@ import type {
   UnitRace,
 } from "@team-antioch/sc2-asset-catalog/catalog/extract-units.js";
 import {
+  readSameUnitLooks,
   readUnitLooks,
   type UnitLook,
   unitOfLookKey,
@@ -21,6 +22,8 @@ import { SEARCH_INDEX } from "@/lib/search-index/layout";
 export type ShownLook = {
   /** The look's key, which its media folder and the page's address use. */
   readonly key: string;
+  /** The media folder its clip and stills are in: its own, or that of the look it is drawn the same as. */
+  readonly media: string;
   /** The Form's unit id: the Unit's own, or `SiegeTankSieged`. */
   readonly form: string;
   readonly formLabel: string;
@@ -62,6 +65,7 @@ export function formLabel(form: string, forms: readonly string[]): string {
 export function gatherUnits(
   looks: ReadonlyMap<string, UnitLook>,
   facts: Readonly<Record<string, UnitFacts>>,
+  same: ReadonlyMap<string, string> = new Map(),
 ): ShownUnit[] {
   const byUnit = new Map<string, string[]>();
   for (const key of looks.keys()) {
@@ -79,6 +83,7 @@ export function gatherUnits(
           const { unit: form, skin } = unitOfLookKey(key);
           return {
             key,
+            media: same.get(key) ?? key,
             form,
             formLabel: formLabel(form, forms),
             ...(skin ? { skin } : {}),
@@ -110,7 +115,7 @@ export function readUnitFacts(): Record<string, UnitFacts> {
 let units: ShownUnit[] | undefined;
 /** Every published Unit, by name. */
 export const publishedUnits = (): readonly ShownUnit[] =>
-  (units ??= gatherUnits(readUnitLooks(), readUnitFacts()));
+  (units ??= gatherUnits(readUnitLooks(), readUnitFacts(), readSameUnitLooks()));
 
 export const publishedUnit = (id: string): ShownUnit | undefined =>
   publishedUnits().find((unit) => unit.id === id);

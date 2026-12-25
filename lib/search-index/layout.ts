@@ -11,6 +11,7 @@
 //   units-vectors-*.bin   every doodad, set, effect and unit card embedded, so a request only embeds
 //                         its Ask
 //   .search/hots-effects/ effects-vectors-*.bin for Heroes of the Storm's effects
+//   .search/hots-doodads/ vectors-*.bin for Heroes of the Storm's doodads
 //
 // Every path is written out whole from process.cwd(), the project's root both in the build and in
 // a deployed function, with no part passed in: the build's file tracing reads a path with an
@@ -39,7 +40,12 @@ export const SEARCH_INDEX = {
     path.join(process.cwd(), ".search", "data", "unit-looks.json"),
   unitFacts: () =>
     path.join(process.cwd(), ".search", "data", "unit-facts.json"),
+  hotsDoodadLooks: () =>
+    path.join(process.cwd(), ".search", "data", "hots-doodad-looks.json"),
   /** The Heroes of the Storm effects' vectors, apart from StarCraft II's of the same name. */
   hotsEffectVectors: () =>
     path.join(process.cwd(), ".search", "hots-effects"),
+  /** The Heroes of the Storm doodads' vectors, likewise. */
+  hotsDoodadVectors: () =>
+    path.join(process.cwd(), ".search", "hots-doodads"),
 } as const;

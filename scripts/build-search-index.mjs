@@ -28,11 +28,15 @@ import {
   fetchUnitData,
 } from "@team-antioch/sc2-asset-catalog/catalog/extract-units.js";
 import { readSetLooks } from "@team-antioch/sc2-asset-catalog/catalog/set-looks.js";
-import { readUnitLooks } from "@team-antioch/sc2-asset-catalog/catalog/unit-looks.js";
+import {
+  readSameUnitLooks,
+  readUnitLooks,
+} from "@team-antioch/sc2-asset-catalog/catalog/unit-looks.js";
 import {
   HOTS_EFFECT_LOOKS_PATH,
   readHotsEffectLooks,
 } from "@team-antioch/sc2-hots-effects";
+import { HOTS_DOODAD_LOOKS_PATH, readHotsDoodadLooks } from "@team-antioch/sc2-hots-doodads";
 import { localEmbedder } from "@team-antioch/sc2-doodad-finder/embedder.js";
 import {
   openFinder,
@@ -55,6 +59,10 @@ import {
 } from "@team-antioch/sc2-unit-finder";
 
 import { effectMediaPath } from "../lib/effect-search/effects.ts";
+import {
+  hotsDoodadPicture,
+  hotsDoodadSources,
+} from "../lib/hots-doodad-search/doodads.ts";
 import { mediaFolderUrl } from "../lib/media.ts";
 import { SEARCH_INDEX } from "../lib/search-index/layout.ts";
 import { UNIT_MEDIA_FILES } from "../lib/unit-search/media.ts";
@@ -72,6 +80,7 @@ const log = (line) => console.log(`[search-index] ${line}`);
 rmSync(dataDir, { recursive: true, force: true });
 rmSync(extractedDir, { recursive: true, force: true });
 rmSync(SEARCH_INDEX.hotsEffectVectors(), { recursive: true, force: true });
+rmSync(SEARCH_INDEX.hotsDoodadVectors(), { recursive: true, force: true });
 for (const file of existsSync(out) ? readdirSync(out) : [])
   if (
     file.startsWith("vectors-") ||
@@ -87,6 +96,7 @@ cpSync(SET_LOOKS_PATH, SEARCH_INDEX.setLooks());
 cpSync(EFFECT_LOOKS_PATH, SEARCH_INDEX.effectLooks());
 cpSync(HOTS_EFFECT_LOOKS_PATH, SEARCH_INDEX.hotsEffectLooks());
 cpSync(UNIT_LOOKS_PATH, SEARCH_INDEX.unitLooks());
+cpSync(HOTS_DOODAD_LOOKS_PATH, SEARCH_INDEX.hotsDoodadLooks());
 
 // What the media's Blob store holds (docs/media-cdn.md): scripts/upload-media.mjs keeps the list.
 const manifestText = readFileSync(path.join(root, "media/manifest.json"), "utf8");
@@ -177,9 +187,12 @@ for (const { label, looks, folder, vectorsDir } of [
 
 // The units: a card for each look (a Unit's own, its Skins' and its Forms'), with its facts from
 // SC2GameData, which the pages read too. Every look must have its pictures and clip in the media's
-// units folder, or in the local copy while they are being added.
+// units folder, or in the local copy while they are being added; one drawn the same as another has
+// that one's.
 const unitLooks = readUnitLooks(SEARCH_INDEX.unitLooks());
+const sameUnitLooks = readSameUnitLooks(SEARCH_INDEX.unitLooks());
 const unitMediaMissing = [...unitLooks.keys()]
+  .filter((look) => !sameUnitLooks.has(look))
   .flatMap((look) => UNIT_MEDIA_FILES.map((file) => `units/${look}/${file}`))
   .filter((file) => !media.has(file) && !existsSync(path.join(root, "public/media", file)));
 if (unitMediaMissing.length)
@@ -200,3 +213,26 @@ log(
   `${unitFinder.cards.size} unit cards, ${unitFinder.embeddedOnOpen} embedded -> ${out}`,
 );
 unitFinder.close();
+
+// Heroes of the Storm's doodads, whose looks are this site's own (lib/hots-doodad-search): every
+// model of every family must have its picture and thumbnail in the media's hots-doodads folder.
+const hotsDoodadLooks = readHotsDoodadLooks(SEARCH_INDEX.hotsDoodadLooks());
+const hotsDoodadPicturesMissing = [...hotsDoodadLooks].flatMap(([id, { models }]) =>
+  models
+    .flatMap(({ file }) => [".jpg", "_tn.jpg"].map((end) => hotsDoodadPicture(id, file) + end))
+    .filter((picture) => !media.has(`hots-doodads/${picture}`)),
+);
+if (hotsDoodadPicturesMissing.length)
+  throw new Error(
+    `${hotsDoodadPicturesMissing.length} pictures aren't in the media's hots-doodads folder, such as ${hotsDoodadPicturesMissing.slice(0, 3).join(", ")}`,
+  );
+const hotsDoodadDir = SEARCH_INDEX.hotsDoodadVectors();
+const hotsDoodadFinder = await openFinder({
+  load: async () => hotsDoodadSources(hotsDoodadDir, hotsDoodadLooks),
+  embedder,
+  cacheFile: vectorCacheFile(embedder.model, hotsDoodadDir),
+});
+log(
+  `${hotsDoodadFinder.cards.size} HotS doodad cards, ${hotsDoodadFinder.embeddedOnOpen} embedded -> ${hotsDoodadDir}`,
+);
+hotsDoodadFinder.close();

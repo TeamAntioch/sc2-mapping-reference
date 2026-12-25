@@ -43,6 +43,11 @@ const READS: Record<string, readonly string[]> = {
     SEARCH_INDEX.unitFacts(),
     unitVectorCacheFile(FINDER_MODEL, SEARCH_INDEX.dir()),
   ],
+  "/api/hots-doodad-search": [
+    inside(SEARCH_INDEX.models()),
+    SEARCH_INDEX.hotsDoodadLooks(),
+    vectorCacheFile(FINDER_MODEL, SEARCH_INDEX.hotsDoodadVectors()),
+  ],
 };
 
 const fromRoot = (file: string) => path.relative(process.cwd(), file);

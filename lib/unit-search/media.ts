@@ -1,5 +1,6 @@
 // A unit look's media (scripts/import-units.mjs makes it): a folder a look, named by the look's key,
-// the unit's id with a Skin's after a dot. scripts/build-search-index.mjs imports this file as it is,
+// the unit's id with a Skin's after a dot. A look drawn the
+// same as another has no folder, and shows that one's. scripts/build-search-index.mjs imports this file as it is,
 // so it imports nothing.
 
 /** The stills, in the order they are shown. */

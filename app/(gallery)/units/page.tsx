@@ -18,8 +18,6 @@ export const metadata: Metadata = {
   title: "Units · StarCraft 2 Mapping Reference",
   description:
     "The game's units, heroes and structures in their Skins and Forms, each filmed in the game, with a plain-words search.",
-  // Only the pilot's Units are here: not in the navigation, nor in search engines, until the rest are.
-  robots: { index: false },
 };
 
 /** Which of its Unit's looks a look is; empty for the Unit's own. */
@@ -55,7 +53,7 @@ const UnitsPage: React.FC = () => {
             label: lookLabel(look, unit.id),
             look: look.look.look,
             facets: look.look.facets.slice(0, CARD_FACETS),
-            thumbnail: unitMediaUrl(look.key, UNIT_THUMBNAIL),
+            thumbnail: unitMediaUrl(look.media, UNIT_THUMBNAIL),
           },
         ]),
       ),

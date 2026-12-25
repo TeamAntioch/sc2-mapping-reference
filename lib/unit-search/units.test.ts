@@ -48,6 +48,18 @@ describe("gatherUnits", () => {
     ]);
   });
 
+  it("shows a look drawn the same as another with that one's media", () => {
+    const [unit] = gatherUnits(
+      new Map([["Hellion", look], ["HoverHellion", look]]),
+      { Hellion: facts("Hellion"), HoverHellion: facts("Hellion") },
+      new Map([["HoverHellion", "Hellion"]]),
+    );
+    expect(unit!.looks.map(({ key, media }) => [key, media])).toEqual([
+      ["Hellion", "Hellion"],
+      ["HoverHellion", "Hellion"],
+    ]);
+  });
+
   it("is refused for a look the build read no facts for", () => {
     expect(() => gatherUnits(new Map([["Marine", look]]), {})).toThrow(/Marine/);
   });

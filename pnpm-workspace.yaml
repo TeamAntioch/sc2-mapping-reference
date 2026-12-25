@@ -20,7 +20,7 @@ minimumReleaseAgeExclude:
   # once a day has passed.
   - "@upstash/ratelimit@2.2.1"
 
-# The unit pilot's packages, packed from sc2-asset-catalog's adrianbw-unit-finder before their
+# The Units' packages, packed from sc2-asset-catalog's adrianbw-unit-finder before their
 # release. Drop this and vendor/ when they are published.
 overrides:
-  "@team-antioch/sc2-asset-catalog": "file:vendor/team-antioch-sc2-asset-catalog-0.7.0.tgz"
+  "@team-antioch/sc2-asset-catalog": "file:vendor/team-antioch-sc2-asset-catalog-0.8.1.tgz"
