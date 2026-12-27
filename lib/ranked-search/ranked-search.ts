@@ -21,6 +21,9 @@ import {
 
 import type { DailyBudget } from "@/lib/search-limits";
 
+/** A gallery's filters besides its Kinds, by name, each with the values an Ask can be kept to: the Units' `race`. */
+export type Filters = Readonly<Record<string, readonly string[]>>;
+
 /** The longest Ask taken: anything past it is cut. */
 export const MAX_ASK_LENGTH = 200;
 /** How long Jev gets before the Narrowing's order is shown instead. */
@@ -43,12 +46,16 @@ export type RankedSearch<Hit, Kind extends string = string> = {
   readonly label: string;
   /** The Kinds an Ask can be kept to; none for a gallery without them. */
   readonly kinds: readonly Kind[];
+  /** Its other filters; none for most galleries. */
+  readonly filters?: Filters;
   /** Opens the finder and narrows one throwaway Ask, so the first real Ask doesn't pay for the cold start. */
   warm(): Promise<void>;
   search(
     rawAsk: string,
     kinds: readonly Kind[],
     budget: DailyBudget,
+    /** The values picked of its other filters. */
+    picked?: Filters,
   ): Promise<RankedAnswer<Hit>>;
 };
 
@@ -70,9 +77,18 @@ export type RankedSearchConfig<
   readonly toHit: (candidate: Narrowed<C>, sources: S) => Hit;
   /** The Kinds an Ask can be kept to: picked ones become a pinned `kind` tag. None by default. */
   readonly kinds?: readonly Kind[];
+  /** Its other filters: the values picked of each become a pinned tag of its name, and every pinned tag must match. */
+  readonly filters?: Filters;
+  /**
+   * Which of the ordered candidates to answer with, for a gallery whose items have several cards
+   * (a Unit's looks): each item's first, so its best. Every one by default.
+   */
+  readonly collapse?: <T extends { readonly card: C }>(
+    found: readonly T[],
+  ) => readonly T[];
 };
 
-/** The Kinds a `kind` parameter names (comma apart), less any that aren't among `kinds`. */
+/** The values a filter's parameter names (comma apart), such as `kind`'s, less any that aren't among `kinds`. */
 export const kindsParam = <Kind extends string>(
   kinds: readonly Kind[],
   value: string | null,
@@ -88,7 +104,7 @@ export function rankedSearch<
   Hit,
   Kind extends string = never,
 >(config: RankedSearchConfig<C, S, Hit, Kind>): RankedSearch<Hit, Kind> {
-  const { label, toHit } = config;
+  const { label, toHit, collapse = (found) => found } = config;
   const tag = `[${label}]`;
 
   let opening: Promise<Opened<C, S>> | undefined;
@@ -127,12 +143,13 @@ export function rankedSearch<
     rawAsk: string,
     kinds: readonly Kind[],
     budget: DailyBudget,
+    picked: Filters = {},
   ): Promise<RankedAnswer<Hit>> {
     const ask = rawAsk.trim().slice(0, MAX_ASK_LENGTH);
     const { finder, ranker } = await opened();
-    const tags: Tag[] = kinds.length
-      ? [{ facet: "kind", value: kinds.join(", "), pinned: true }]
-      : [];
+    const tags: Tag[] = Object.entries({ kind: kinds, ...picked })
+      .filter(([, values]) => values.length)
+      .map(([facet, values]) => ({ facet, value: values.join(", "), pinned: true }));
     const { candidates, timings, translation } = await finder.narrow(ask, {
       tags,
     });
@@ -148,7 +165,7 @@ export function rankedSearch<
       ...(level !== undefined ? { level } : {}),
     });
     const narrowed = (unranked: string, rank?: number): RankedAnswer<Hit> => ({
-      hits: candidates.map((candidate) => hit(candidate)),
+      hits: collapse(candidates).map((candidate) => hit(candidate)),
       ranked: false,
       unranked,
       ...extra,
@@ -172,8 +189,8 @@ export function rankedSearch<
       );
       await budget.record(ranking.cost);
       return {
-        hits: orderByFit(candidates, ranking.grades).map((candidate) =>
-          hit(candidate, candidate.level),
+        hits: collapse(orderByFit(candidates, ranking.grades)).map(
+          (candidate) => hit(candidate, candidate.level),
         ),
         ranked: true,
         ...extra,
@@ -190,5 +207,11 @@ export function rankedSearch<
     }
   }
 
-  return { label, kinds: config.kinds ?? [], warm, search };
+  return {
+    label,
+    kinds: config.kinds ?? [],
+    ...(config.filters ? { filters: config.filters } : {}),
+    warm,
+    search,
+  };
 }

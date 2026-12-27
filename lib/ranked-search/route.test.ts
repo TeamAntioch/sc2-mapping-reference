@@ -68,6 +68,15 @@ describe("searchRoute", () => {
     expect(search.search).toHaveBeenCalledWith("a crate", ["room"], budget);
   });
 
+  it("passes on what is picked of the search's other filters, less what they don't have", async () => {
+    const search = { ...fakeSearch(), filters: { race: ["zerg", "terran"] } };
+    const { limits } = fakeLimits();
+
+    await searchRoute(search, { limits })(get("?q=a%20crate&race=zerg,orc"));
+
+    expect(search.search).toHaveBeenCalledWith("a crate", [], budget, { race: ["zerg"] });
+  });
+
   it("refuses a missing or blank Ask", async () => {
     const search = fakeSearch();
     const route = searchRoute(search, { limits: fakeLimits().limits });

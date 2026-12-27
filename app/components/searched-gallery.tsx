@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useContext, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Fragment, useContext, useMemo, useState } from "react";
 
 import {
   ItemFilter,
@@ -12,6 +13,7 @@ import { SearchModeToggles } from "@/app/components/search-mode-toggles";
 import { SearchWarmup } from "@/app/components/search-warmup";
 import { TileSizeSlider } from "@/app/components/tile-size-slider";
 import type { RankedStatus } from "@/lib/ranked-search/client";
+import type { Filters } from "@/lib/ranked-search/ranked-search";
 import {
   type RankedSearchClient,
   useRankedSearch,
@@ -55,49 +57,94 @@ export type KindChoices<Kind extends string> = {
   readonly words: Readonly<Record<Kind, string>>;
 };
 
-const KindChips = <Kind extends string>({
-  noun,
-  kinds,
+/** Another filter a gallery has beside its Kinds, such as the Units' race. */
+export type FilterChoices = {
+  /** Its name in the search's query and on its items. */
+  readonly name: string;
+  /** What its row of chips is called ("Race"), and said of none picked ("every race"). */
+  readonly label: string;
+  readonly counts: readonly { readonly value: string; readonly count: number }[];
+  readonly words: Readonly<Record<string, string>>;
+};
+
+/** A row of chips to pick from: any picked, or none for everything. */
+const Chips = ({
+  label,
+  none,
+  choices,
+  words,
   picked,
   toggle,
 }: {
-  readonly noun: string;
-  readonly kinds: KindChoices<Kind>;
-  readonly picked: readonly Kind[];
-  readonly toggle: (kind: Kind) => void;
+  readonly label: string;
+  /** What is said while none is picked. */
+  readonly none: string;
+  readonly choices: readonly { readonly value: string; readonly count: number }[];
+  readonly words: Readonly<Record<string, string>>;
+  readonly picked: readonly string[];
+  readonly toggle: (value: string) => void;
 }) => (
   <div
     role="group"
-    aria-label={`Kinds of ${noun}`}
+    aria-label={label}
     className="mb-3 flex flex-wrap items-center gap-2 px-3 font-display text-[11px] sm:px-5 uppercase tracking-[0.12em]"
   >
-    {kinds.counts.map(({ kind, count }) => {
-      const on = picked.includes(kind);
+    {choices.map(({ value, count }) => {
+      const on = picked.includes(value);
       return (
         <button
-          key={kind}
+          key={value}
           type="button"
           aria-pressed={on}
-          title={kinds.words[kind]}
-          onClick={() => toggle(kind)}
+          title={words[value]}
+          onClick={() => toggle(value)}
           className={`clip-tab px-3 py-1 transition-colors ${
             on
               ? "bg-cyan-400/25 text-cyan-50 shadow-[inset_0_-2px_0_#22d3ee]"
               : "bg-slate-900/60 text-sky-300 hover:bg-cyan-400/10 hover:text-cyan-100"
           }`}
         >
-          {kind} <span className="text-sky-300/50">[{count}]</span>
+          {value} <span className="text-sky-300/50">[{count}]</span>
         </button>
       );
     })}
     <span className="font-sans text-xs normal-case tracking-normal text-slate-500">
-      {picked.length ? "" : "None picked: every kind is shown."}
+      {picked.length ? "" : none}
     </span>
   </div>
 );
 
+/** The chips picked, by filter ("kind" for the Kinds), kept in the page's address when `inAddress`. */
+function usePickedChips(names: readonly string[], inAddress: boolean) {
+  const params = useSearchParams();
+  const [picked, setPicked] = useState<Filters>(() =>
+    Object.fromEntries(
+      names.map((name) => [
+        name,
+        inAddress ? (params.get(name)?.split(",").filter(Boolean) ?? []) : [],
+      ]),
+    ),
+  );
+  const toggle = (name: string, value: string) => {
+    const now = picked[name] ?? [];
+    const next = now.includes(value)
+      ? now.filter((each) => each !== value)
+      : [...now, value];
+    setPicked({ ...picked, [name]: next });
+    if (!inAddress) return;
+    const address = new URLSearchParams(window.location.search);
+    if (next.length) address.set(name, next.join(","));
+    else address.delete(name);
+    const query = address.toString();
+    window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
+  };
+  return { picked, toggle };
+}
+
 /** What each tile is drawn with, besides its item. */
-export type TileContext = {
+export type TileContext<Hit = unknown> = {
+  /** The hit the search found the item by, when it did: which of its looks fits best, say. */
+  readonly hit?: Hit;
   /** Jev's grade, when the search graded the item and grades are shown. */
   readonly level?: number;
   /** Only the picture and a smaller name, for narrow columns. */
@@ -116,9 +163,13 @@ type SearchedGalleryProps<T, Hit, Kind extends string> = {
   readonly hint: React.ReactNode;
   /** The Kinds a visitor can pick, for galleries that have them. */
   readonly kinds?: KindChoices<Kind>;
+  /** The gallery's other filters, a row of chips each; an item must fit them all. */
+  readonly filters?: readonly FilterChoices[];
+  /** Keeps the picked chips in the page's address, so going back to it finds them picked. */
+  readonly chipsInAddress?: boolean;
   /** The React key of an item's tile. */
   readonly tileKey: (item: T) => string;
-  readonly renderTile: (item: T, context: TileContext) => React.ReactNode;
+  readonly renderTile: (item: T, context: TileContext<Hit>) => React.ReactNode;
   /** What the tiles sit in inside the grid, such as the doodads' lightbox. */
   readonly tileFrame?: React.ComponentType<React.PropsWithChildren>;
   /** After the grid, such as the effect viewer. */
@@ -132,6 +183,8 @@ function SearchedResults<T extends { readonly name: string; readonly description
   items,
   noun,
   kinds,
+  filters,
+  chipsInAddress = false,
   tileKey,
   renderTile,
   tileFrame: TileFrame = Bare,
@@ -140,20 +193,42 @@ function SearchedResults<T extends { readonly name: string; readonly description
   const { filter } = useContext(ItemFilterContext);
   const { modes } = useSearchModes();
   const showGrades = useJevGrades();
-  const [picked, setPicked] = useState<Kind[]>([]);
-  const toggle = (kind: Kind) =>
-    setPicked((now) =>
-      now.includes(kind) ? now.filter((k) => k !== kind) : [...now, kind],
-    );
+  const { picked, toggle } = usePickedChips(
+    ["kind", ...(filters ?? []).map(({ name }) => name)],
+    chipsInAddress,
+  );
+  // An address can name anything: only what the gallery has chips for counts.
+  const pickedKinds = useMemo(
+    () => (kinds?.counts ?? []).map(({ kind }) => kind).filter((kind) => picked.kind?.includes(kind)),
+    [kinds, picked],
+  );
+  const pickedFilters = useMemo(
+    (): Filters =>
+      Object.fromEntries(
+        (filters ?? []).map(({ name, counts }) => [
+          name,
+          counts.map(({ value }) => value).filter((value) => picked[name]?.includes(value)),
+        ]),
+      ),
+    [filters, picked],
+  );
   const {
     items: shown,
     status,
     levels,
+    hits,
     weakCount,
     showWeak,
     showWeaker,
     certaintyLabel,
-  } = useRankedSearch({ search, items, filter, kinds: picked, modes });
+  } = useRankedSearch({
+    search,
+    items,
+    filter,
+    kinds: pickedKinds,
+    filters: pickedFilters,
+    modes,
+  });
   const empty = shown.length === 0 && status.kind !== "searching";
   // "Best fits first" over an empty grid says the opposite of what happened.
   const note =
@@ -166,13 +241,26 @@ function SearchedResults<T extends { readonly name: string; readonly description
   return (
     <div className={kinds ? "pt-3" : undefined}>
       {kinds && (
-        <KindChips
-          noun={noun.singular}
-          kinds={kinds}
-          picked={picked}
-          toggle={toggle}
+        <Chips
+          label={`Kinds of ${noun.singular}`}
+          none="None picked: every kind is shown."
+          choices={kinds.counts.map(({ kind, count }) => ({ value: kind, count }))}
+          words={kinds.words}
+          picked={pickedKinds}
+          toggle={(kind) => toggle("kind", kind)}
         />
       )}
+      {filters?.map(({ name, label, counts, words }) => (
+        <Chips
+          key={name}
+          label={label}
+          none={`None picked: every ${label.toLowerCase()} is shown.`}
+          choices={counts}
+          words={words}
+          picked={pickedFilters[name] ?? []}
+          toggle={(value) => toggle(name, value)}
+        />
+      ))}
       {note && (
         <p
           className={
@@ -202,11 +290,13 @@ function SearchedResults<T extends { readonly name: string; readonly description
         <TileFrame>
           {shown.map((item) => {
             const level = showGrades ? levels.get(item) : undefined;
+            const hit = hits.get(item);
             return (
               <Fragment key={tileKey(item)}>
                 {renderTile(item, {
                   compact,
                   minWidth,
+                  ...(hit !== undefined ? { hit } : {}),
                   ...(level !== undefined ? { level } : {}),
                 })}
               </Fragment>

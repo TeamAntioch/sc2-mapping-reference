@@ -1,4 +1,4 @@
-// Builds the Search Index (GLOSSARY.md), what the doodad, set and effect search routes read, into
+// Builds the Search Index (GLOSSARY.md), what the doodad, set, effect and unit search routes read, into
 // .search/ (git-ignored), before `next build`. lib/search-index/layout.ts says where each file goes.
 // The catalog's fields are extracted with the gallery listed from media/manifest.json (what the
 // media's Blob store holds) rather than GitHub's API.
@@ -6,7 +6,7 @@
 // No route downloads or embeds the catalog: everything it needs is here, and
 // next.config.mjs ships the folder with the function.
 
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +15,7 @@ import {
   DOODAD_USES_DIR,
   EFFECT_LOOKS_PATH,
   SET_LOOKS_PATH,
+  UNIT_LOOKS_PATH,
 } from "@team-antioch/sc2-asset-catalog/catalog/catalog-dirs.js";
 import { readStockDoodadSources } from "@team-antioch/sc2-asset-catalog/catalog/doodad-search.js";
 import {
@@ -22,7 +23,15 @@ import {
   GALLERY_MANIFEST_URL,
 } from "@team-antioch/sc2-asset-catalog/catalog/extract-catalog.js";
 import { readEffectLooks } from "@team-antioch/sc2-asset-catalog/catalog/effect-looks.js";
+import {
+  extractUnitFacts,
+  fetchUnitData,
+} from "@team-antioch/sc2-asset-catalog/catalog/extract-units.js";
 import { readSetLooks } from "@team-antioch/sc2-asset-catalog/catalog/set-looks.js";
+import {
+  readSameUnitLooks,
+  readUnitLooks,
+} from "@team-antioch/sc2-asset-catalog/catalog/unit-looks.js";
 import {
   HOTS_EFFECT_LOOKS_PATH,
   readHotsEffectLooks,
@@ -43,6 +52,11 @@ import {
   effectVectorCacheFile,
   openEffectFinder,
 } from "@team-antioch/sc2-effect-finder";
+import {
+  openUnitFinder,
+  unitCards,
+  unitVectorCacheFile,
+} from "@team-antioch/sc2-unit-finder";
 
 import { effectMediaPath } from "../lib/effect-search/effects.ts";
 import {
@@ -51,6 +65,7 @@ import {
 } from "../lib/hots-doodad-search/doodads.ts";
 import { mediaFolderUrl } from "../lib/media.ts";
 import { SEARCH_INDEX } from "../lib/search-index/layout.ts";
+import { UNIT_MEDIA_FILES } from "../lib/unit-search/media.ts";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // The layout's paths are from the working folder, as they are in a deployed function.
@@ -70,7 +85,8 @@ for (const file of existsSync(out) ? readdirSync(out) : [])
   if (
     file.startsWith("vectors-") ||
     file.startsWith("sets-vectors-") ||
-    file.startsWith("effects-vectors-")
+    file.startsWith("effects-vectors-") ||
+    file.startsWith("units-vectors-")
   )
     rmSync(path.join(out, file));
 
@@ -79,6 +95,7 @@ cpSync(DOODAD_USES_DIR, SEARCH_INDEX.doodadUses(), { recursive: true });
 cpSync(SET_LOOKS_PATH, SEARCH_INDEX.setLooks());
 cpSync(EFFECT_LOOKS_PATH, SEARCH_INDEX.effectLooks());
 cpSync(HOTS_EFFECT_LOOKS_PATH, SEARCH_INDEX.hotsEffectLooks());
+cpSync(UNIT_LOOKS_PATH, SEARCH_INDEX.unitLooks());
 cpSync(HOTS_DOODAD_LOOKS_PATH, SEARCH_INDEX.hotsDoodadLooks());
 
 // What the media's Blob store holds (docs/media-cdn.md): scripts/upload-media.mjs keeps the list.
@@ -167,6 +184,35 @@ for (const { label, looks, folder, vectorsDir } of [
   );
   effectFinder.close();
 }
+
+// The units: a card for each look (a Unit's own, its Skins' and its Forms'), with its facts from
+// SC2GameData, which the pages read too. Every look must have its pictures and clip in the media's
+// units folder, or in the local copy while they are being added; one drawn the same as another has
+// that one's.
+const unitLooks = readUnitLooks(SEARCH_INDEX.unitLooks());
+const sameUnitLooks = readSameUnitLooks(SEARCH_INDEX.unitLooks());
+const unitMediaMissing = [...unitLooks.keys()]
+  .filter((look) => !sameUnitLooks.has(look))
+  .flatMap((look) => UNIT_MEDIA_FILES.map((file) => `units/${look}/${file}`))
+  .filter((file) => !media.has(file) && !existsSync(path.join(root, "public/media", file)));
+if (unitMediaMissing.length)
+  throw new Error(
+    `${unitMediaMissing.length} files missing from the media's units folder, such as ${unitMediaMissing.slice(0, 3).join(", ")}`,
+  );
+const unitFacts = extractUnitFacts(await fetchUnitData(), unitLooks.keys());
+writeFileSync(
+  SEARCH_INDEX.unitFacts(),
+  `${JSON.stringify(Object.fromEntries(unitFacts), null, 1)}\n`,
+);
+const unitFinder = await openUnitFinder({
+  cards: unitCards(unitFacts, unitLooks),
+  embedder,
+  cacheFile: unitVectorCacheFile(embedder.model, out),
+});
+log(
+  `${unitFinder.cards.size} unit cards, ${unitFinder.embeddedOnOpen} embedded -> ${out}`,
+);
+unitFinder.close();
 
 // Heroes of the Storm's doodads, whose looks are this site's own (lib/hots-doodad-search): every
 // model of every family must have its picture and thumbnail in the media's hots-doodads folder.

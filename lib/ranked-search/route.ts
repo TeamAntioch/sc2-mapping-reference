@@ -1,5 +1,6 @@
 // The GET handler of every Ranked Search's route (app/api/*-search): ?q=<ask> answers an Ask, best
-// first; &kind=burst,beam keeps it to those Kinds, on a search that has them; ?warm loads the
+// first; &kind=burst,beam keeps it to those Kinds, on a search that has them, and a search's other
+// filters work the same way (&race=zerg); ?warm loads the
 // search on this instance without asking anything, so the first real Ask doesn't pay for the cold
 // start. Warming is free after the first call, so it isn't rate limited.
 //
@@ -66,6 +67,16 @@ export function searchRoute<Hit, Kind extends string>(
           ask,
           kindsParam(search.kinds, params.get("kind")),
           limits.budget,
+          ...(search.filters
+            ? [
+                Object.fromEntries(
+                  Object.entries(search.filters).map(([name, values]) => [
+                    name,
+                    kindsParam(values, params.get(name)),
+                  ]),
+                ),
+              ]
+            : []),
         ),
         { headers: NO_STORE },
       );

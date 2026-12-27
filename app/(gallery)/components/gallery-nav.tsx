@@ -68,6 +68,7 @@ export const GalleryNav: React.FC<{}> = () => (
       <GalleryLink name="Terrain" url="terrain" />
       <GalleryLink name="Maps" url="maps" />
       <GalleryLink name="Sets" url="sets" />
+      <GalleryLink name="Units" url="units" />
       <div className="ml-auto flex items-center gap-3">
         <PalettePanelButton />
         <GitHubLink />

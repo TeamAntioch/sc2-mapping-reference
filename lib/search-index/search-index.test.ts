@@ -4,6 +4,7 @@ import { vectorCacheFile } from "@team-antioch/sc2-doodad-finder/finder.js";
 import { effectVectorCacheFile } from "@team-antioch/sc2-effect-finder";
 import { FINDER_MODEL } from "@team-antioch/sc2-finder-kit/embedder.js";
 import { setVectorCacheFile } from "@team-antioch/sc2-set-finder";
+import { unitVectorCacheFile } from "@team-antioch/sc2-unit-finder";
 import { describe, expect, it } from "vitest";
 
 import nextConfig from "@/next.config.mjs";
@@ -35,6 +36,12 @@ const READS: Record<string, readonly string[]> = {
     inside(SEARCH_INDEX.models()),
     SEARCH_INDEX.hotsEffectLooks(),
     effectVectorCacheFile(FINDER_MODEL, SEARCH_INDEX.hotsEffectVectors()),
+  ],
+  "/api/unit-search": [
+    inside(SEARCH_INDEX.models()),
+    SEARCH_INDEX.unitLooks(),
+    SEARCH_INDEX.unitFacts(),
+    unitVectorCacheFile(FINDER_MODEL, SEARCH_INDEX.dir()),
   ],
   "/api/hots-doodad-search": [
     inside(SEARCH_INDEX.models()),

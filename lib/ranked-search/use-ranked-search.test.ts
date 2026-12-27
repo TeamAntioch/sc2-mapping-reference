@@ -96,6 +96,23 @@ describe("useRankedSearch", () => {
     expect(calls[0]?.url).toBe("/api/set-search?q=o&kind=exterior");
   });
 
+  it("keeps to what fits every filter picked, and says which hit found an item", async () => {
+    const calls = fakeFetch();
+    const search = { ...SEARCH, filtersOf: (set: Set) => ({ letter: set.id[0]! }) };
+    const kinds = ["room"] as const;
+    const filters = { letter: ["b", "d"] };
+    const { result } = renderHook(() =>
+      useRankedSearch({ search, items: SETS, filter: "zzz", kinds, filters, modes: MODES }),
+    );
+
+    expect(calls[0]?.url).toBe("/api/set-search?q=zzz&kind=room&letter=b,d");
+    const hits = [{ id: "bar", level: 3 }, { id: "dock", level: 3 }, { id: "lab", level: 3 }];
+    await act(async () => calls[0]?.answer(answer(hits)));
+
+    expect(result.current.items).toEqual([bar]);
+    expect(result.current.hits.get(bar)).toEqual(hits[0]);
+  });
+
   it("never lets an earlier, slower answer replace a newer one", async () => {
     const calls = fakeFetch();
     const { result, rerender } = render("bar");
