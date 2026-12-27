@@ -24,3 +24,4 @@ minimumReleaseAgeExclude:
 # release. Drop this and vendor/ when they are published.
 overrides:
   "@team-antioch/sc2-asset-catalog": "file:vendor/team-antioch-sc2-asset-catalog-0.8.1.tgz"
+  "@team-antioch/sc2-finder-kit": "file:vendor/team-antioch-sc2-finder-kit-0.8.1.tgz"
